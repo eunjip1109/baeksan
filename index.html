@@ -285,20 +285,42 @@ select.catb{appearance:auto;cursor:pointer}
 <div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form></div>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
 
+<script src="config.js"></script>
 <script>
 /* ===== 백산재고 · 수파베이스 연결 (Claude 로그인 없이 쓰는 버전) =====
    앱 본체는 claude.use('db') 형식으로 저장소를 쓰도록 만들어져 있어서,
-   같은 모양의 저장소를 수파베이스(docs 테이블) 위에 만들어 끼워 넣는다. */
+   같은 모양의 저장소를 수파베이스(docs 테이블) 위에 만들어 끼워 넣는다.
+   로그인은 수파베이스 로그인(Auth)으로 하고, 앱은 로그인이 끝난 뒤에 데이터를 읽는다. */
 (function(){
   window.__standalone=true;
-  var CFG_KEY='baeksan.supabase';
+  var CFG_KEY='baeksan.supabase',KEEP_KEY='baeksan.keep';
   var SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-  // 연결 링크(#k=...)로 들어오면 이 PC에 저장하고 주소에서 지운다
-  try{var m=location.hash.match(/[#&]k=([^&]+)/);if(m){var c=JSON.parse(atob(decodeURIComponent(m[1])));if(c&&c.url&&c.key){localStorage.setItem(CFG_KEY,JSON.stringify({url:c.url,key:c.key}))}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
-  var cfg=null;try{cfg=JSON.parse(localStorage.getItem(CFG_KEY)||'null')}catch(e){}
+  // 연결 링크(#k=...)로 들어오면 이 PC에 저장하고 주소에서 지운다 (예전 방식 호환)
+  try{var m=location.hash.match(/[#&]k=([^&]+)/);if(m){var c0=JSON.parse(atob(decodeURIComponent(m[1])));if(c0&&c0.url&&c0.key){localStorage.setItem(CFG_KEY,JSON.stringify({url:c0.url,key:c0.key}))}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+  var base=window.BAEKSAN_CFG||null,cfg=null;try{cfg=JSON.parse(localStorage.getItem(CFG_KEY)||'null')}catch(e){}
+  if(base&&base.url&&base.key&&!/xxxx|여기에/.test(base.url+base.key))cfg={url:base.url,key:base.key,mail:base.mail||''};
+  else if(cfg&&base&&base.mail)cfg.mail=base.mail;
   var wantSetup=location.hash==='#setup';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
   function loadScript(src){return new Promise(function(res,rej){if(window.supabase)return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('수파베이스 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'))};document.head.appendChild(s)})}
-  async function makeClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:false,autoRefreshToken:false}})}
+  // 로그인 유지: 체크하면 localStorage, 아니면 창을 닫을 때 지워지는 sessionStorage
+  var keep=function(){return localStorage.getItem(KEEP_KEY)!=='0'};
+  var store={getItem:function(k){return localStorage.getItem(k)||sessionStorage.getItem(k)},
+    setItem:function(k,v){if(keep()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}},
+    removeItem:function(k){localStorage.removeItem(k);sessionStorage.removeItem(k)}};
+  async function makeClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:store,storageKey:'baeksan-auth'}})}
+  async function tmpClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'baeksan-tmp'}})}
+  async function plainClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'baeksan-setup'}})}
+  // 앱 아이디 → 수파베이스 로그인용 메일 주소 (메일은 실제로 보내지 않음)
+  function email(lid){var l=String(lid||'').trim().toLowerCase();
+    var p=/^[a-z0-9._-]+$/.test(l)?l:'x'+Array.from(new TextEncoder().encode(l)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+    var mail=String(cfg&&cfg.mail||'').trim().toLowerCase(),at=mail.indexOf('@');
+    return at>0?mail.slice(0,at)+'+bk.'+p+mail.slice(at):p+'@baeksan.invalid'}
+  async function phash(pw,salt){var enc=new TextEncoder();var k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+    var b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},k,256);
+    return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  var fnMissing=function(e){return /function|does not exist|schema cache|PGRST202/i.test(String(e&&(e.message||e.code)||''))};
 
   /* ---------- claude.use('db') 와 같은 모양의 저장소 ---------- */
   function makeDb(sb){
@@ -322,36 +344,96 @@ select.catb{appearance:auto;cursor:pointer}
         delete:async function(){chk(await sb.from('docs').delete().eq('col',c).eq('id',id));if(cache[c])delete cache[c][id];emit(c)}}}
     }}
   function showErr(e){var b=document.getElementById('sbErr');if(!b){b=document.createElement('div');b.id='sbErr';b.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;background:#b42318;color:#fff;padding:12px 18px;border-radius:12px;font:14px/1.5 system-ui;box-shadow:0 6px 24px #0004;max-width:90vw';document.body.appendChild(b)}
-    b.innerHTML='저장소에 연결하지 못했습니다: '+String(e&&e.message||e).replace(/</g,'&lt;')+' <a href="#setup" onclick="location.hash=\'setup\';location.reload()" style="color:#fff;font-weight:700;margin-left:8px">연결 설정 열기</a>'}
+    b.innerHTML='저장소에 연결하지 못했습니다: '+esc(e&&e.message||e)+' <a href="#" onclick="window.__sbAuth&&window.__sbAuth.logout();return false" style="color:#fff;font-weight:700;margin-left:8px">다시 로그인</a>'}
 
   // 파일 저장(엑셀·이미지·PDF)은 브라우저 다운로드로
   var downloads={save:async function(o){var a=document.createElement('a');a.href=URL.createObjectURL(o.data);a.download=o.filename||'file';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}};
 
   if(cfg&&!wantSetup){
-    var dbP=null;
+    var ready;window.__sbReady=new Promise(function(r){ready=r});
+    var sbP=makeClient(cfg).catch(function(e){showErr(e);return null}),dbP=null;
     window.claude={use:function(name){
-      if(name==='db'){if(!dbP)dbP=makeClient(cfg).then(makeDb).catch(function(e){showErr(e);return null});return dbP}
+      if(name==='db'){if(!dbP)dbP=sbP.then(function(sb){return sb?makeDb(sb):null});return dbP}
       if(name==='downloads')return Promise.resolve(downloads);
       if(name==='user')return Promise.resolve({canEdit:async function(){return true}});
       return Promise.resolve(null)}};
+
+    // 로그인한 수파베이스 사용자 → 앱 계정 연결 (앱이 바로 로그인된 상태로 열림)
+    async function link(sb,user){
+      var r=await sb.from('docs').select('id,data').eq('col','accounts').eq('data->>uid',user.id);
+      if(r.error)throw new Error(r.error.message);
+      if(!r.data.length)throw new Error('이 아이디는 백산재고에 등록되어 있지 않습니다. 관리자에게 문의하세요.');
+      var a=r.data[0],v=JSON.stringify({a:a.id,h:String(a.data.hash||'').slice(0,16)});
+      localStorage.removeItem('inv.sess');sessionStorage.removeItem('inv.sess');(keep()?localStorage:sessionStorage).setItem('inv.sess',v)}
+    // 예전 방식 계정(앱 자체 비밀번호)을 처음 로그인할 때 같은 비밀번호로 수파베이스 로그인으로 옮김
+    async function migrate(sb,lid,pw,em){
+      var r=await sb.from('docs').select('id,data').eq('col','accounts');if(r.error||!r.data)return null;
+      var a=r.data.find(function(x){return String(x.data&&x.data.lid||'').trim().toLowerCase()===lid.trim().toLowerCase()});
+      if(!a||a.data.uid||!a.data.salt||!a.data.hash)return null;
+      if((await phash(pw,a.data.salt))!==a.data.hash)return null;
+      var su=await sb.auth.signUp({email:em,password:pw});
+      if(su.error)return /registered|already/i.test(su.error.message)?'이미 전환된 아이디입니다. 비밀번호를 확인하세요.':'계정을 전환하지 못했습니다: '+su.error.message;
+      if(!su.data.session)return '수파베이스 설정에서 <b>Confirm email</b>(이메일 확인)을 꺼야 로그인할 수 있습니다. 안내서를 확인하세요.';
+      var uid=su.data.user.id,d=Object.assign({},a.data,{uid:uid,hash:'sb:'+uid});delete d.salt;
+      var up=await sb.from('docs').upsert({col:'accounts',id:a.id,data:d,updated_at:new Date().toISOString()});
+      if(up.error){await sb.auth.signOut();return '계정을 전환하지 못했습니다: '+up.error.message}
+      await link(sb,su.data.user);return true}
+
+    window.__sbAuth={email:email,
+      logout:async function(){try{var sb=await sbP;await sb.auth.signOut()}catch(e){}localStorage.removeItem('inv.sess');sessionStorage.removeItem('inv.sess');location.reload()},
+      changePw:async function(old,nw){var sb=await sbP;var u=(await sb.auth.getUser()).data.user;if(!u)throw new Error('다시 로그인해 주세요');
+        var r=await sb.auth.signInWithPassword({email:u.email,password:old});if(r.error)throw new Error('현재 비밀번호가 맞지 않습니다');
+        var x=await sb.auth.updateUser({password:nw});if(x.error)throw new Error('비밀번호를 바꾸지 못했습니다: '+x.error.message)},
+      // 관리자: 비밀번호 정하기(없으면 새 로그인 계정 만들기) → 수파베이스 사용자 번호를 돌려줌
+      setPw:async function(lid,pw){var sb=await sbP,em=email(lid);var r=await sb.rpc('admin_set_password',{p_email:em,p_pw:pw});
+        if(!r.error&&r.data)return r.data;if(r.error&&!fnMissing(r.error))throw new Error(r.error.message);
+        var t=await tmpClient(cfg);var su=await t.auth.signUp({email:em,password:pw});
+        if(su.error)throw new Error(/registered|already/i.test(su.error.message)?'이미 등록된 아이디입니다. 보안 준비 SQL을 먼저 실행하세요.':su.error.message);
+        if(!su.data.session)throw new Error('수파베이스 설정에서 Confirm email(이메일 확인)을 꺼 주세요.');
+        try{await t.auth.signOut()}catch(e){}return su.data.user.id},
+      rename:async function(oldLid,newLid){var sb=await sbP;var r=await sb.rpc('admin_set_email',{p_old:email(oldLid),p_new:email(newLid)});if(r.error)throw new Error(fnMissing(r.error)?'보안 준비 SQL을 먼저 실행하세요.':r.error.message)},
+      remove:async function(lid){var sb=await sbP;var r=await sb.rpc('admin_delete_user',{p_email:email(lid)});if(r.error&&!fnMissing(r.error))throw new Error(r.error.message)}};
+
+    function loginUI(sb,msg){
+      var w=el('<div id="sbLogin" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#0f2a4a;display:grid;place-items:center;font:15px/1.6 \'Noto Sans KR\',system-ui,sans-serif;color:#0f1b2d">'+
+        '<form id="sbLF" autocomplete="on" style="width:min(440px,92vw);background:#fff;border-radius:20px;padding:34px 36px;box-shadow:0 12px 40px #0006;display:grid;gap:12px">'+
+        '<h2 style="margin:0 0 6px;font-size:28px">백산재고 로그인</h2>'+
+        '<label style="display:grid;gap:4px;color:#5b6676;font-size:14px">아이디<input name="lid" autocomplete="username" style="padding:12px 14px;border:1px solid #cfd6df;border-radius:12px;font:inherit;color:#0f1b2d"></label>'+
+        '<label style="display:grid;gap:4px;color:#5b6676;font-size:14px">비밀번호<input name="pw" type="password" autocomplete="current-password" style="padding:12px 14px;border:1px solid #cfd6df;border-radius:12px;font:inherit;color:#0f1b2d"></label>'+
+        '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="keep" '+(keep()?'checked':'')+' style="width:18px;height:18px"> 이 기기에서 로그인 유지</label>'+
+        '<div id="sbLE" style="color:#b42318;font-size:14px;min-height:20px">'+(msg||'')+'</div>'+
+        '<button style="padding:14px;border:0;border-radius:12px;background:#0f2a4a;color:#fff;font:inherit;font-weight:700;cursor:pointer">로그인</button>'+
+        '<p style="margin:0;color:#5b6676;font-size:13px">아이디·비밀번호를 잊었다면 관리자에게 재설정을 요청하세요.</p></form></div>');
+      document.body.appendChild(w);var F=w.querySelector('form'),E=F.elements,er=w.querySelector('#sbLE'),btn=F.querySelector('button');
+      setTimeout(function(){E.lid.focus()},50);
+      F.onsubmit=async function(e){e.preventDefault();var lid=E.lid.value.trim(),pw=E.pw.value;if(!lid||!pw){er.textContent='아이디와 비밀번호를 입력하세요';return}
+        localStorage.setItem(KEEP_KEY,E.keep.checked?'1':'0');btn.disabled=true;btn.textContent='확인 중…';er.textContent='';
+        try{var em=email(lid);var r=await sb.auth.signInWithPassword({email:em,password:pw});var res;
+          if(!r.error){try{await link(sb,r.data.user);res=true}catch(x){await sb.auth.signOut();res=x.message}}
+          else if(/not confirmed/i.test(r.error.message))res='수파베이스 설정에서 <b>Confirm email</b>(이메일 확인)을 꺼야 로그인할 수 있습니다.';
+          else res=await migrate(sb,lid,pw,em);
+          if(res===true){w.remove();ready();return}
+          er.innerHTML=res||'아이디 또는 비밀번호가 맞지 않습니다';E.pw.value=''}catch(x){er.textContent='로그인하지 못했습니다: '+(x.message||x)}
+        btn.disabled=false;btn.textContent='로그인'}}
+
+    (async function(){var sb=await sbP;if(!sb)return;var s=(await sb.auth.getSession()).data.session;
+      if(s){try{await link(sb,s.user);ready();return}catch(e){try{await sb.auth.signOut()}catch(x){}var m0=e.message}}
+      var go=function(){loginUI(sb,m0)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
     return;
   }
 
-  /* ---------- 연결 설정 화면 ---------- */
+  /* ---------- 연결 설정 화면 (처음 데이터 옮길 때만) ---------- */
   window.__needCfg=true;
-  function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ui(){
     var cur=cfg||{url:'',key:''};
     var w=el('<div id="sbSetup" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#f2f4f7;font:15px/1.6 \'Noto Sans KR\',system-ui,sans-serif;color:#0f1b2d">'+
      '<div style="max-width:640px;margin:40px auto;padding:28px 30px;background:#fff;border-radius:18px;box-shadow:0 6px 30px #0f1b2d14">'+
-     '<h1 style="margin:0 0 4px;font-size:26px">백산재고 연결 설정</h1><p style="margin:0 0 18px;color:#5b6676">이 PC를 병원 재고 저장소(수파베이스)에 연결합니다. 한 번만 하면 됩니다.</p>'+
+     '<h1 style="margin:0 0 4px;font-size:26px">백산재고 연결 설정</h1><p style="margin:0 0 18px;color:#5b6676">저장소(수파베이스) 연결을 확인하고, 처음 한 번 데이터를 옮깁니다. 평소에는 이 화면을 쓰지 않습니다.</p>'+
      '<label style="display:block;margin:10px 0 4px;font-weight:600">수파베이스 Project URL</label><input id="sbU" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfd6df;border-radius:10px;font:inherit" placeholder="https://xxxx.supabase.co" value="'+esc(cur.url)+'">'+
      '<label style="display:block;margin:12px 0 4px;font-weight:600">Publishable key (또는 anon key)</label><input id="sbK" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfd6df;border-radius:10px;font:inherit" placeholder="sb_publishable_… 또는 eyJ…" value="'+esc(cur.key)+'">'+
      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button id="sbTest" style="padding:10px 18px;border-radius:10px;border:0;background:#0f2a4a;color:#fff;font:inherit;font-weight:700;cursor:pointer">연결 확인</button></div>'+
      '<div id="sbMsg" style="margin-top:12px"></div>'+
-     '<div id="sbImp" hidden style="margin-top:16px;padding:14px 16px;border-radius:12px;background:#f5f7fa"><b>데이터 가져오기</b><p style="margin:4px 0 8px;color:#5b6676;font-size:14px">처음 한 번, 받은 <b>baeksan_data.json</b> 파일을 골라 품목·재고조사·계정을 옮깁니다. 이미 데이터가 있으면 같은 항목만 덮어씁니다.</p><input type="file" id="sbFile" accept=".json,application/json"><div id="sbProg" style="margin-top:8px;font-size:14px"></div></div>'+
-     '<div id="sbLink" hidden style="margin-top:16px;padding:14px 16px;border-radius:12px;background:#eef5ff"><b>다른 PC 연결 링크</b><p style="margin:4px 0 8px;color:#5b6676;font-size:14px">이 링크를 다른 PC 크롬에서 한 번 열면 설정 없이 바로 연결됩니다. 병원 직원에게만 전달하세요.</p><div style="display:flex;gap:8px"><input id="sbL" readonly style="flex:1;min-width:0;padding:8px 10px;border:1px solid #cfd6df;border-radius:8px;font:13px monospace"><button id="sbCopy" style="padding:8px 14px;border-radius:8px;border:1px solid #cfd6df;background:#fff;font:inherit;cursor:pointer">복사</button></div></div>'+
+     '<div id="sbImp" hidden style="margin-top:16px;padding:14px 16px;border-radius:12px;background:#f5f7fa"><b>데이터 가져오기</b><p style="margin:4px 0 8px;color:#5b6676;font-size:14px">처음 한 번, 받은 <b>baeksan_data.json</b> 파일을 골라 품목·재고조사·계정을 옮깁니다. 보안 잠금 뒤에는 이 화면 대신 앱의 <b>사용자 관리 → 백업으로 되돌리기</b>를 쓰세요.</p><input type="file" id="sbFile" accept=".json,application/json"><div id="sbProg" style="margin-top:8px;font-size:14px"></div></div>'+
      '<div style="margin-top:22px;display:flex;justify-content:flex-end"><button id="sbGo" disabled style="padding:12px 22px;border-radius:12px;border:0;background:#2e7df6;color:#fff;font:inherit;font-weight:700;cursor:pointer;opacity:.5">백산재고 시작</button></div>'+
      '</div></div>');
     document.body.appendChild(w);
@@ -359,12 +441,10 @@ select.catb{appearance:auto;cursor:pointer}
     function msg(t,bad){$('sbMsg').innerHTML='<div style="padding:10px 14px;border-radius:10px;background:'+(bad?'#fdecea;color:#8a1c12':'#e7f6ec;color:#12643a')+'">'+t+'</div>'}
     $('sbTest').onclick=async function(){
       var c={url:$('sbU').value.trim(),key:$('sbK').value.trim()};if(!/^https:\/\/.+/.test(c.url)||!c.key){msg('URL과 키를 모두 넣어 주세요.',1);return}
-      msg('확인 중…');try{sb=await makeClient(c);var r=await sb.from('docs').select('id',{count:'exact',head:true});
-        if(r.error){msg('연결은 됐지만 docs 표를 읽지 못했습니다. 안내서 2단계의 SQL을 실행했는지 확인하세요.<br><small>'+esc(r.error.message)+'</small>',1);return}
-        ok=c;msg('연결 성공 · 저장된 데이터 '+(r.count||0)+'건');$('sbImp').hidden=false;$('sbLink').hidden=false;
-        $('sbL').value=location.origin+location.pathname+'#k='+encodeURIComponent(btoa(JSON.stringify(c)));
+      msg('확인 중…');try{sb=await plainClient(c);var r=await sb.from('docs').select('id',{count:'exact',head:true});
+        if(r.error){msg('연결은 됐지만 docs 표를 읽지 못했습니다. 안내서의 SQL을 실행했는지 확인하세요.<br><small>'+esc(r.error.message)+'</small>',1);return}
+        ok=c;msg('연결 성공 · 로그인 없이 보이는 데이터 '+(r.count||0)+'건'+(r.count?'':' (보안 잠금 뒤에는 0건이 정상입니다)'));$('sbImp').hidden=false;
         $('sbGo').disabled=false;$('sbGo').style.opacity=1}catch(e){msg('연결하지 못했습니다: '+esc(e.message||e),1)}};
-    $('sbCopy').onclick=function(){$('sbL').select();try{navigator.clipboard.writeText($('sbL').value)}catch(e){document.execCommand('copy')}$('sbCopy').textContent='복사됨'};
     $('sbFile').onchange=async function(){var f=this.files[0];if(!f||!sb)return;var P=$('sbProg');
       try{var j=JSON.parse(await f.text());var cols=j.cols||j;var rows=[];Object.keys(cols).forEach(function(c){Object.keys(cols[c]).forEach(function(id){rows.push({col:c,id:id,data:cols[c][id],updated_at:new Date().toISOString()})})});
         for(var i=0;i<rows.length;i+=400){var r=await sb.from('docs').upsert(rows.slice(i,i+400));if(r.error)throw r.error;P.textContent='옮기는 중… '+Math.min(i+400,rows.length)+' / '+rows.length}
@@ -436,7 +516,12 @@ function renorm(){const v=curSv();const C={};for(const id in S.cRaw){const c=S.c
   const O={};for(const id in S.oRaw){const o=S.oRaw[id];if(o&&oOk(o,v))O[id]=o}S.orders=O}
 const svTag=()=>curSv()?.id||'';
 let db=null,dl=null;
-const COLS=['items','counts','orders','usage','prices','accounts','settings','surveys','sres','notes','prefs'];
+const COLS=['items','counts','orders','usage','prices','accounts','settings','surveys','sres','notes','prefs','vcreds'];
+/* 업체 아이디·비밀번호는 vcreds(관리자만 읽기)에 따로 두고, 화면에서는 업체 정보에 합쳐 씀 */
+const VSEC=['uid','upw'];let VRAW=null,VMIG=false;
+function splitV(map){const pub={},cr={};for(const v in map){const o={...map[v]},c={};VSEC.forEach(k=>{if(o[k]!=null&&o[k]!=='')c[k]=o[k];delete o[k]});pub[v]=o;if(Object.keys(c).length)cr[v]=c}return[pub,cr]}
+function mergeV(){const pub=S.settings?.vendors;VRAW=pub||null;const cr=S.vcreds?.vendors?.map||{};if(!pub&&!Object.keys(cr).length)return;const pm=pub?.map||{},m={};for(const v of new Set([...Object.keys(pm),...Object.keys(cr)]))m[v]={...(pm[v]||{}),...(cr[v]||{})};S.settings={...(S.settings||{}),vendors:{...(pub||{}),map:m}}}
+function vMig(){if(VMIG||!S.admin||S.mode!=='live'||!VRAW?.map)return;if(!Object.values(VRAW.map).some(o=>VSEC.some(k=>o&&o[k])))return;VMIG=true;api.set('settings','vendors',{map:vInfo()}).catch(e=>{VMIG=false;console.error(e)})}
 
 const EYE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function eyes(root){root.querySelectorAll('input[type=password]').forEach(i=>{if(i.parentElement.classList.contains('pwf'))return;const w=document.createElement('span');w.className='pwf';i.replaceWith(w);w.append(i);const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','비밀번호 보기');b.innerHTML=EYE;b.onclick=()=>{const sh=i.type==='password';i.type=sh?'text':'password';b.classList.toggle('on',sh);b.setAttribute('aria-label',sh?'비밀번호 숨기기':'비밀번호 보기')};w.append(b)})}
@@ -447,7 +532,7 @@ const clean=o=>JSON.parse(JSON.stringify(o));
 let DESK=null,INST='';
 const RAW={counts:'cRaw',orders:'oRaw'};
 const api={
-  async set(c,id,d){d=clean(d);if(S.mode==='live')await db.doc(c+'/'+id).set(d);else{if(RAW[c]){S[RAW[c]][id]=d;renorm()}else S[c][id]=d;changed(c,[id])}},
+  async set(c,id,d){if(c==='settings'&&id==='vendors'&&d&&d.map){const[p,cr]=splitV(d.map);if(S.admin)await api.set('vcreds','vendors',{map:cr});d={...d,map:p}}d=clean(d);if(S.mode==='live')await db.doc(c+'/'+id).set(d);else{if(RAW[c]){S[RAW[c]][id]=d;renorm()}else (S[c]=S[c]||{})[id]=d;changed(c,[id])}},
   async upd(c,id,d,exists){d=clean(d);const ex=exists!==undefined?exists:c==='counts'?S.cRaw[id]:S[c][id];
     if(S.mode==='live'){const r=db.doc(c+'/'+id);if(ex)await r.update(d);else await r.set(d)}
     else{if(RAW[c]){S[RAW[c]][id]={...(ex||{}),...d};renorm()}else S[c][id]={...(S[c][id]||{}),...d};changed(c,[id])}},
@@ -464,7 +549,7 @@ function sub(c,first){
   let got=false;
   db.collection(c).onSnapshot(snap=>{
     const next={};for(const d of snap.docs)next[d.id??d.ref?.id]=d.data();sbReapply(c,next);
-    const old=S[c];if(RAW[c]){S[RAW[c]]=next;renorm()}else{S[c]=next;if(c==='surveys'&&!got)renorm()}const now=S[c];
+    const old=S[c]||{};if(RAW[c]){S[RAW[c]]=next;renorm()}else{S[c]=next;if(c==='settings'||c==='vcreds')mergeV();if(c==='surveys'&&!got)renorm()}const now=S[c];
     const ids=new Set([...Object.keys(now),...Object.keys(old)]);
     const ch=got?[...ids].filter(id=>JSON.stringify(now[id])!==JSON.stringify(old[id])):[];
     if(!got){got=true;first()}else if(ch.length)changed(c,ch);
@@ -496,18 +581,19 @@ async function phash(pw,salt){
 const accts=()=>Object.entries(S.accounts).map(([id,v])=>({...v,id}));
 const dn=a=>a?.name||a?.lid||'';
 const findLid=lid=>accts().find(a=>a.lid.toLowerCase()===String(lid).trim().toLowerCase());
-async function makeAcct(name,lid,pw,role){name=String(name||'').trim();const salt=uid('s');return{name,lid:lid.trim(),role,salt,hash:await phash(pw,salt),cr:Date.now()}}
+async function makeAcct(name,lid,pw,role){name=String(name||'').trim();if(window.__sbAuth){const u=await window.__sbAuth.setPw(lid,pw);return{name,lid:lid.trim(),role,uid:u,hash:'sb:'+u,cr:Date.now()}}const salt=uid('s');return{name,lid:lid.trim(),role,salt,hash:await phash(pw,salt),cr:Date.now()}}
 function readSess(){let s=null;try{s=JSON.parse(localStorage.getItem('inv.sess')||sessionStorage.getItem('inv.sess')||'null')}catch(e){}return s}
 function writeSess(a,keep){const v=JSON.stringify({a:a.id,h:a.hash.slice(0,16)});try{(keep?localStorage:sessionStorage).setItem('inv.sess',v)}catch(e){}}
 function checkSession(){
   const s=readSess();const a=s&&S.accounts[s.a];
-  if(a&&a.hash.slice(0,16)===s.h){const was=S.acct?.id;if(was===s.a){const ad=S.admin;S.acct={...a,id:s.a,name:dn(a)};S.admin=a.role==='admin'||a.role==='dev';S.dev=a.role==='dev';if(ad!==S.admin)render();else chrome();return}S.acct={...a,id:s.a,name:dn(a)};S.admin=a.role==='admin'||a.role==='dev';S.dev=a.role==='dev';$('#gate').hidden=true;setTimeout(checkDue,1200);if(!was){for(const k in VF)delete VF[k];FITV='';S.cvs=null;S.ovs=null;scrollTo(0,0);S.f.mine=['count','usage'].includes(S.view)?mineDef():false}render();return}
+  if(a&&a.hash.slice(0,16)===s.h){const was=S.acct?.id;if(was===s.a){const ad=S.admin;S.acct={...a,id:s.a,name:dn(a)};S.admin=a.role==='admin'||a.role==='dev';S.dev=a.role==='dev';if(ad!==S.admin)render();else chrome();return}S.acct={...a,id:s.a,name:dn(a)};S.admin=a.role==='admin'||a.role==='dev';S.dev=a.role==='dev';$('#gate').hidden=true;setTimeout(checkDue,1200);setTimeout(vMig,1500);if(!was){for(const k in VF)delete VF[k];FITV='';S.cvs=null;S.ovs=null;scrollTo(0,0);S.f.mine=['count','usage'].includes(S.view)?mineDef():false}render();return}
   if(S.acct&&s)toast('계정 정보가 바뀌어 다시 로그인해야 합니다');
   sbReset();S.acct=null;S.admin=false;LS.del('inv.sess');gate();
 }
 function gate(msg){
   const G=$('#gate'),F=$('#gform');const first=!accts().length;const m=first?'f':'l';
   if(!G.hidden&&G.dataset.m===m&&!msg)return;G.hidden=false;G.dataset.m=m;
+  if(window.__sbAuth){F.innerHTML=`<h2>다시 로그인해 주세요</h2><p class="note" style="margin:0">계정 정보가 바뀌었거나 로그인이 끝났습니다.</p><button class="btn pri">로그인 화면으로</button>`;F.onsubmit=e=>{e.preventDefault();window.__sbAuth.logout()};return}
   F.innerHTML=first?`<h2>처음 설정</h2><p class="note" style="margin:0">아직 계정이 없습니다. 관리자 아이디와 비밀번호를 정하세요. 이후 다른 사용자 계정은 관리자가 ‘사용자 관리’에서 만듭니다.</p>
    <label>아이디<input class="in" name="lid" autocomplete="username"></label>
    <label>비밀번호 (6자 이상)<input class="in" name="pw" type="password" autocomplete="new-password"></label>
@@ -530,7 +616,7 @@ function gate(msg){
     writeSess(a,E.keep.checked);E.pw.value='';checkSession()};
   eyes(F);setTimeout(()=>F.querySelector('input')?.focus(),50);
 }
-function logout(){sbReset();LS.del('inv.sess');S.acct=null;S.admin=false;S.sel.clear();gate()}
+function logout(){if(window.__sbAuth){sbReset();return window.__sbAuth.logout()}sbReset();LS.del('inv.sess');S.acct=null;S.admin=false;S.sel.clear();gate()}
 
 /* ---------- sample ---------- */
 function sample(){
@@ -564,6 +650,7 @@ function sample(){
 
 /* ---------- boot ---------- */
 async function boot(){
+  if(window.__sbReady)await window.__sbReady;
   const tm=setTimeout(()=>{if(S.mode==='loading')demo('공유 저장소에 연결하지 못해 체험 모드로 열었습니다.')},10000);
   if(!window.claude?.use){clearTimeout(tm);return demo()}
   db=await window.claude.use('db').catch(()=>null);
@@ -1141,7 +1228,7 @@ VIEWS.vendors=()=>{
   const TL=[...OTABS.map(t=>[t,OTL(t)]),['none','미분류']].filter(([k])=>k!=='none'||allv.some(v=>tabOf(v)==='none'));
   if(!S.vtab||!TL.some(([k])=>k===S.vtab))S.vtab=TL[0][0];
   const vs=allv.filter(v=>tabOf(v)===S.vtab);
-  const COLS=S.vtab==='주문요청'||S.vtab==='온라인 주문'?['url','uid','upw','memo']:S.vtab==='백산폰 주문'?['contact','tel','memo']:VF_.map(([k])=>k).filter(k=>k!=='how');
+  const COLS=(S.vtab==='주문요청'||S.vtab==='온라인 주문'?['url','uid','upw','memo']:S.vtab==='백산폰 주문'?['contact','tel','memo']:VF_.map(([k])=>k).filter(k=>k!=='how')).filter(k=>S.admin||!VSEC.includes(k));
   const VL=Object.fromEntries(VF_);const ad=S.admin,E=ad&&S.vedit;const cols=COLS.length+3+(E?2:0);
   const pwCh=Math.max(6,...vs.map(v=>Math.max(...String(inf[v]?.upw||'').split('\n').map(x=>x.length))))+3;
   const ta=(k,val,ex='')=>`<textarea class="in vin vta ${k}" data-vk="${k}" rows="${Math.max(1,String(val||'').split('\n').length)}" placeholder="—" ${ex}>${esc(val||'')}</textarea>`;
@@ -1432,6 +1519,8 @@ function myAcct(){
    <p class="note" style="margin:0">${S.admin?'이름·아이디는 ‘사용자 관리’에서 바꿉니다.':'이름·아이디 변경은 관리자에게 요청하세요.'}</p>
    <p class="err" id="maErr"></p><div class="acts"><button type="button" class="btn" data-x="close">닫기</button><button class="btn pri" id="maSave" hidden>비밀번호 저장</button></div></form>`);
   eyes($('#maF'));$('#maPwB').onclick=()=>{$('#maPw').style.display='grid';$('#maSave').hidden=false;$('#maPwB').hidden=true;$('#maF').elements.pw0.focus()};$('#maF').onsubmit=async e=>{e.preventDefault();const E=e.target.elements,er=$('#maErr');
+    if(window.__sbAuth){if(!E.pw1.value)return er.textContent='새 비밀번호를 입력하세요';if(E.pw1.value.length<6)return er.textContent='새 비밀번호는 6자 이상이어야 합니다';if(E.pw1.value!==E.pw2.value)return er.textContent='새 비밀번호가 서로 다릅니다';
+      try{await window.__sbAuth.changePw(E.pw0.value,E.pw1.value)}catch(x){return er.textContent=x.message}D.close();toast('비밀번호를 바꿨습니다');return}
     if((await phash(E.pw0.value,a.salt))!==a.hash)return er.textContent='현재 비밀번호가 맞지 않습니다';
     if(!E.pw1.value)return er.textContent='새 비밀번호를 입력하세요';const lid=a.lid,name=S.accounts[a.id]?.name||'';if(!lid)return er.textContent='아이디를 입력하세요';
     const dup=findLid(lid);if(dup&&dup.id!==a.id)return er.textContent='이미 쓰는 아이디입니다';
@@ -1452,7 +1541,8 @@ async function bkLoad(f){let j;try{j=JSON.parse(await f.text())}catch(e){return 
   const cs=COLS.filter(c=>cols[c]);const n=cs.reduce((a,c)=>a+Object.keys(cols[c]).length,0);const when=j.exported?new Date(j.exported).toLocaleString('ko-KR'):'(날짜 없음)';
   if(!await ask('백업으로 되돌리기',`<b>${esc(when)}</b>에 받은 백업(${n}건)으로 모든 데이터를 되돌립니다.<br>그 뒤에 입력·수정한 내용은 <b>모두 사라지고</b>, 모든 PC에 바로 반영됩니다.<br><br>되돌리기 전에 지금 상태를 먼저 <b>백업 받기</b> 해 두는 걸 권합니다.`,'되돌리기',true))return;
   if(!await ask('정말 되돌릴까요?','이 작업은 취소할 수 없습니다. 다른 직원들이 입력 중이라면 잠시 멈춰 달라고 알려 주세요.','네, 되돌립니다',true))return;
-  const jobs=[];for(const c of cs){const cur=RAW[c]?S[RAW[c]]:S[c]||{};const want=cols[c];for(const id in cur)if(!(id in want))jobs.push(()=>api.del(c,id));for(const id in want)if(JSON.stringify(cur[id])!==JSON.stringify(want[id]))jobs.push(()=>api.set(c,id,want[id]))}
+  const jobs=[];for(const c of cs){const cur=RAW[c]?S[RAW[c]]:S[c]||{};let want=cols[c];
+    if(c==='accounts'&&window.__sbAuth){want={...want};for(const id in cur)if(cur[id]?.uid){if(!(id in want))want[id]=cur[id];else{const w={...want[id],uid:cur[id].uid,hash:cur[id].hash};delete w.salt;want[id]=w}}}for(const id in cur)if(!(id in want))jobs.push(()=>api.del(c,id));for(const id in want)if(JSON.stringify(cur[id])!==JSON.stringify(want[id]))jobs.push(()=>api.set(c,id,want[id]))}
   SBX.b={};SBX.v={};let done=0,bad=0;const tot=jobs.length;toast(`되돌리는 중… 0 / ${tot}`,60000);
   const run=async()=>{while(jobs.length){const f=jobs.shift();try{await f()}catch(e){bad++;console.error(e)}done++;if(done%20===0)toast(`되돌리는 중… ${done} / ${tot}`,60000)}};
   await Promise.all(Array.from({length:6},run));renorm();render();
@@ -1465,7 +1555,7 @@ function usersDlg(msg){
   <div class="scroll"><table class="t"><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th></th></tr></thead><tbody>
   ${list_.map(u=>`<tr data-u="${esc(u.id)}">${canInfo(u)?`<td><input class="in" data-un="${esc(u.id)}" value="${esc(u.name||'')}" placeholder="이름 없음" style="width:130px;min-height:34px">${u.id===S.acct.id?' <small>(나)</small>':''}</td><td><input class="in" data-ul="${esc(u.id)}" value="${esc(u.lid)}" style="width:130px;min-height:34px"></td>`:`<td><b>${esc(u.name||'—')}</b>${u.id===S.acct.id?' <small>(나)</small>':''}</td><td>${esc(u.lid)}</td>`}
    <td>${canMng(u)?`<select class="sel" data-role="${esc(u.id)}">${roleOpts(u.role||'user',u.id)}</select>`:`<span class="rb2">${ROLES[u.role]||'재고담당자'}</span>`}</td>
-   <td class="nw">${!canMng(u)?'':`<button class="btn sm" data-ua="reset" data-id="${esc(u.id)}">비밀번호 재설정</button> <button class="btn sm" data-ua="del" data-id="${esc(u.id)}">삭제</button>`}</td></tr>`).join('')}
+   <td class="nw">${window.__sbAuth&&!u.uid?'<span class="rb2" style="background:#FDECEA;color:#B42318" title="아직 보안 로그인으로 옮기지 않은 계정입니다. 본인이 한 번 로그인하거나 비밀번호 재설정을 하면 옮겨집니다.">전환 전</span> ':''}${!canMng(u)?'':`<button class="btn sm" data-ua="reset" data-id="${esc(u.id)}">비밀번호 재설정</button> <button class="btn sm" data-ua="del" data-id="${esc(u.id)}">삭제</button>`}</td></tr>`).join('')}
   </tbody></table></div>
   <div id="uReset"></div>
   <form id="uF" novalidate class="card pad" style="display:grid;gap:10px"><h3>새 사용자 추가</h3><div class="fg" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))">
@@ -1477,19 +1567,21 @@ function usersDlg(msg){
   <p class="note" style="margin:0">추가한 아이디와 임시 비밀번호를 직원에게 직접 알려 주세요. 직원은 로그인 후 ‘내 계정’에서 비밀번호를 바꿀 수 있습니다.</p>`);
   $('#uF').onsubmit=async e=>{e.preventDefault();const E=e.target.elements,er=$('#uErr');const name=E.name.value.trim(),lid=E.lid.value.trim(),pw=E.pw.value;
     if(!lid)return er.textContent='아이디를 입력하세요';if(findLid(lid))return er.textContent='이미 쓰는 아이디입니다';if(pw.length<6)return er.textContent='임시 비밀번호는 6자 이상이어야 합니다';
-    if(E.role.value==='dev'&&devExists())return er.textContent='개발자 계정은 하나만 둘 수 있습니다';const a=await makeAcct(name,lid,pw,E.role.value);const id=uid('a');if(await wr(()=>api.set('accounts',id,a))){S.accounts[id]=a;toast((name||lid)+' 계정을 만들었습니다');usersDlg()}};
+    if(E.role.value==='dev'&&devExists())return er.textContent='개발자 계정은 하나만 둘 수 있습니다';let a;try{a=await makeAcct(name,lid,pw,E.role.value)}catch(x){return er.textContent=x.message||'계정을 만들지 못했습니다'}const id=uid('a');if(await wr(()=>api.set('accounts',id,a))){S.accounts[id]=a;toast((name||lid)+' 계정을 만들었습니다');usersDlg()}};
   $('#dlb').onchange=async e=>{const nm=e.target.closest('[data-un],[data-ul]');if(nm){const id=nm.dataset.un||nm.dataset.ul,u=S.accounts[id];if(!canInfo({...u,id}))return;const v=nm.value.trim();
       if(nm.dataset.ul){if(!v){toast('아이디를 입력하세요');nm.value=u.lid;return}const dup=findLid(v);if(dup&&dup.id!==id){toast('이미 쓰는 아이디입니다');nm.value=u.lid;return}}
+      if(nm.dataset.ul&&window.__sbAuth&&u.uid&&v.toLowerCase()!==String(u.lid).toLowerCase()){try{await window.__sbAuth.rename(u.lid,v)}catch(x){toast(x.message||'아이디를 바꾸지 못했습니다');nm.value=u.lid;return}}
       const d=nm.dataset.ul?{lid:v}:{name:v};if(await wr(()=>api.upd('accounts',id,d))){S.accounts[id]={...u,...d};if(id===S.acct.id){S.acct={...S.acct,...d,name:dn(S.accounts[id])};chrome();bar()}toast('바꿨습니다')}return}
     const s=e.target.closest('[data-role]');if(!s)return;if(!canMng(S.accounts[s.dataset.role]?{...S.accounts[s.dataset.role],id:s.dataset.role}:null)){usersDlg();return}if(s.value==='dev'&&devExists(s.dataset.role)){toast('개발자 계정은 하나만 둘 수 있습니다');usersDlg();return}
     if(s.value==='user'&&accts().filter(isAdm).length<=1){toast('관리자가 최소 1명은 있어야 합니다');s.value='admin';return}
     if(await wr(()=>api.upd('accounts',s.dataset.role,{role:s.value}))){S.accounts[s.dataset.role]={...S.accounts[s.dataset.role],role:s.value};toast('권한을 바꿨습니다')}};
   $('#dlb').onclick=async e=>{const b=e.target.closest('[data-ua]');if(!b)return;const id=b.dataset.id,u=S.accounts[id];if(!canMng({...u,id})){toast('이 계정을 바꿀 권한이 없습니다');return}
     if(b.dataset.ua==='reset'){$('#uReset').innerHTML=`<form id="rF" class="card pad" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label style="display:grid;gap:4px;font-size:13px;color:var(--mu)">${esc(dn(u))}의 새 임시 비밀번호<input class="in" name="pw" type="text" autocomplete="off"></label><button class="btn pri">재설정</button></form>`;
-      $('#rF').onsubmit=async ev=>{ev.preventDefault();const pw=ev.target.elements.pw.value;if(pw.length<6){toast('6자 이상 입력하세요');return}const salt=uid('s');const hash=await phash(pw,salt);if(await wr(()=>api.upd('accounts',id,{salt,hash}))){S.accounts[id]={...S.accounts[id],salt,hash};$('#uReset').innerHTML='';toast('비밀번호를 재설정했습니다')}};
+      $('#rF').onsubmit=async ev=>{ev.preventDefault();const pw=ev.target.elements.pw.value;if(pw.length<6){toast('6자 이상 입력하세요');return}
+        if(window.__sbAuth){let u2;try{u2=await window.__sbAuth.setPw(u.lid,pw)}catch(x){toast(x.message||'재설정하지 못했습니다');return}if(u.uid!==u2||u.salt){const d={uid:u2,hash:'sb:'+u2,salt:null};if(!await wr(()=>api.upd('accounts',id,d)))return;S.accounts[id]={...S.accounts[id],...d}}$('#uReset').innerHTML='';toast('비밀번호를 재설정했습니다');usersDlg();return}const salt=uid('s');const hash=await phash(pw,salt);if(await wr(()=>api.upd('accounts',id,{salt,hash}))){S.accounts[id]={...S.accounts[id],salt,hash};$('#uReset').innerHTML='';toast('비밀번호를 재설정했습니다')}};
       $('#rF input').focus();return}
     if(b.dataset.ua==='del'){if(isAdm(u)&&accts().filter(isAdm).length<=1){toast('마지막 관리자는 지울 수 없습니다');return}
-      if(await ask('사용자 삭제',`<b>${esc(dn(u))}</b> 계정을 삭제합니다.`,'삭제',true)){await wr(()=>api.del('accounts',id));delete S.accounts[id];toast('삭제했습니다')}usersDlg()}};
+      if(await ask('사용자 삭제',`<b>${esc(dn(u))}</b> 계정을 삭제합니다.`,'삭제',true)){if(window.__sbAuth&&u.uid){try{await window.__sbAuth.remove(u.lid)}catch(x){toast(x.message||'삭제하지 못했습니다');return}}await wr(()=>api.del('accounts',id));delete S.accounts[id];toast('삭제했습니다')}usersDlg()}};
 }
 
 /* 출력·이미지·공유 */
