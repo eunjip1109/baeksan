@@ -301,7 +301,7 @@ select.catb{appearance:auto;cursor:pointer}
  #view .ct thead th{position:relative!important;z-index:6;background:var(--pn)}
  #view .tw table{min-width:100%!important}
  body.msc #view .tw tbody td{zoom:var(--mz,1)}
- .qbx .mzb{display:inline-flex;flex:none;gap:2px;margin-right:6px}.qbx .mzb button{min-width:34px;height:38px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:10px;font-size:16px;padding:0 6px}.qbx .mzb #mzL{font-size:12px;min-width:48px}
+ .qbx .mzb{display:inline-flex;flex:none;gap:2px;margin-right:6px}.mzb button{min-width:34px;height:38px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:10px;font-size:16px;padding:0 6px}.mzb #mzL{font-size:12px;min-width:48px}
  #view>.qbx{display:flex!important;align-items:center}#view>.qbx .in{flex:1;min-width:0}
  #bar [data-act=svDone]{display:none!important}
  body.msc{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
@@ -322,7 +322,7 @@ select.catb{appearance:auto;cursor:pointer}
  #ovt h1{font-size:18px!important;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin:0!important}#ovt h1 .tg{margin:0!important;font-size:11px}#ovt h1 .mdt{font-size:11.5px;font-weight:400;color:var(--mu);letter-spacing:0}#ovt p{font-size:11px!important}
  body .top #stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #bar .ck{gap:5px}#bar .ck input{width:17px!important;height:17px!important}
- .qbx .mzb button{height:34px!important;min-width:30px!important}#view>.qbx .in{height:34px;padding:4px 10px!important;font-size:14px}
+ .mzb button{height:34px!important;min-width:30px!important}#view>.qbx .in{height:34px;padding:4px 10px!important;font-size:14px}
  body #view .ct thead th,body #view .ct thead th .hf,body #view .ct thead th .hf *{font-size:10.5px!important;letter-spacing:-.02em}
  body #view .ct thead th{padding:5px 5px!important}
  body .top #stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;overflow:visible!important;width:100%;margin:2px 0 0!important}
@@ -374,6 +374,63 @@ dialog .rule .rck:not(:checked):not(:disabled){background:#fff}
  body.msc #view .ct.pk td .nm{white-space:normal!important}
  #view .btn.mbk{align-items:center;justify-content:center}
  body.msc #view .ct .gh td{padding-top:6px!important;padding-bottom:6px!important;font-size:13.5px}
+}
+@media(max-width:700px){
+ #dlb .fg{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #dlb .fg>*{grid-column:1/-1!important;min-width:0}
+ #dlb .fg>label,#dlb .fg>div.f{font-size:12.5px}
+ #dlb .fg .in,#dlb .fg .sel,#dlb .fg select{min-height:40px;font-size:15px}
+ #dlb .fg .rule{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ #dlb .fg .rule .in{width:70px!important}
+ #itF .dh{padding-right:44px;flex-wrap:wrap!important;gap:6px!important;align-items:center!important}
+ #itF .dh h2{font-size:15.3px!important;line-height:1.2;white-space:nowrap;margin:0;flex:none}
+ #itF .dh span.catb{font-size:12.5px!important;height:26px;min-height:26px!important;line-height:26px!important;padding:0 10px!important;white-space:nowrap;flex:none;display:inline-flex;align-items:center}
+ #itF .dh .note{flex-basis:100%;font-size:12px;margin:0}
+ #itF .dh .fcat,#itF .dh .fcat>*,#itF .dh select.catb{font-size:12.5px!important}
+ #itF .dh .fcat>button,#itF .dh .fcat .cdb{min-height:26px!important;height:26px;padding:0 10px!important;font-size:12.5px!important;line-height:26px}
+ #itF .dh select.catb{height:26px!important;min-height:26px!important;padding:0 24px 0 10px!important;max-width:130px;flex:0 1 auto;min-width:0;background-position:right 8px center}
+ #itF #lPot[style*="hidden"]{display:none!important}
+}
+#me .mmore~*{}.qbx .mst{display:none}
+@media(max-width:820px){
+ body.mcq #stats{display:none!important}
+ body.mcq header.top>.qbx{display:flex!important;align-items:stretch;gap:6px;margin:6px 0 0;padding:0;position:static}
+ body.mcq header.top>.qbx .mst{display:flex;flex:none}
+ body.mcq header.top>.qbx .mst .st{flex:none;width:auto!important;min-width:0!important;margin:0;min-height:0;padding:5px 10px!important;white-space:nowrap}
+ body.mcq header.top>.qbx .mst .st .big{font-variant-numeric:tabular-nums}
+ body.mcq header.top>.qbx .in{flex:1;min-width:0;height:auto!important;min-height:38px;font-size:13px!important;padding:4px 10px!important}
+ body.mcq #bar>.bar:last-child{flex-wrap:nowrap!important;align-items:center;gap:6px!important;overflow-x:auto;scrollbar-width:none}
+ body.mcq #bar>.bar:last-child::-webkit-scrollbar{display:none}
+ body.mcq #bar>.bar:last-child .mzb{display:inline-flex!important;margin-right:4px}
+ body.mcq #bar>.bar:last-child .ck{white-space:nowrap;font-size:13px}
+ body.mcq #bar>.bar:last-child .sp,body.mcq #bar>.bar:last-child .qslot{display:none}
+ #view .btn.mbk,#view .btn.mbk~*{}
+ #view .btn.mbk{display:none!important}
+ #view>.asgw.a2{display:none!important}
+ .ct td .omm-m{display:block;font-size:11.5px;color:var(--pk);font-weight:600;margin-top:2px}
+}
+@media(max-width:820px){
+ body.mcq #stats{display:none!important}
+ body.mv-orders #oside{display:none!important}
+ body.mv-orders #bar{display:none!important}
+ body.mcq header.top>.qbx{display:flex!important;align-items:stretch;gap:6px;margin:6px 0 0;padding:0;position:static}
+ body.mcq header.top>.qbx .mst{display:flex;flex:none}
+ body.mcq header.top>.qbx .mst .st{flex:none;width:auto!important;min-width:0!important;margin:0;min-height:0;padding:5px 10px!important;white-space:nowrap}
+ body.mcq header.top>.qbx .in{flex:1;min-width:0;height:auto!important;min-height:38px;font-size:13px!important;padding:4px 10px!important}
+ body.mcq .mzb{display:inline-flex!important;margin-right:2px;flex:none}
+ body.mv-orders #view>.obar.mtr,body.mv-items #view>.asgw:not(.a2)>span{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px!important;margin:6px 0 4px!important;padding:0!important;overflow-x:auto;scrollbar-width:none;width:100%}
+ body.mv-orders #view>.obar.mtr .osk{white-space:nowrap;font-size:13px;margin-left:2px}
+ body.mv-orders #view>.obar.mhide{display:none!important}
+ body.mv-orders #view>.obar.oselr{margin:0 0 4px!important;flex-wrap:nowrap;overflow-x:auto}
+ body.mv-items #view>.asgw:not(.a2){margin:0!important;padding:0!important}
+ body.mv-items #view>.asgw:not(.a2) [data-act=new]{display:none!important}
+ body.mv-items #view>.asgw:not(.a2)>:not(span){display:none!important}
+ .mchips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:0}
+ .mchips::-webkit-scrollbar{display:none}
+ .mchips button{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font:600 13px "Noto Sans KR";cursor:pointer}
+ .mchips button em{font-style:normal;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:color-mix(in srgb,var(--mu) 18%,transparent);color:var(--mu)}
+ .mchips button em.pk{background:var(--pk);color:#fff}
+ .mchips button.on{background:#13233d;color:#fff;border-color:#13233d}
 }
 </style>
 <div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form></div>
@@ -578,7 +635,8 @@ const OSUB=new Proxy({},{get:(_,t)=>(S.settings?.otabs?.subs?.[t])||OSUB0[t]||[]
 const otMap=()=>S.settings?.otabs?.map||{};const otSub=()=>S.settings?.otabs?.sub||{};const osubOf=it=>{const t=otMap()[it.ven||''];return OTABS.includes(t)?t:''};const vSubOf=v=>{const t=otMap()[v||''],u=otSub()[v||''];return OTABS.includes(t)&&(OSUB[t]||[]).includes(u)?u:''};
 const otKey=v=>{const t=otMap()[v||''];if(!OTABS.includes(t))return'';const u=vSubOf(v);return u?t+'|'+u:t};const otLbl=k=>{if(!k)return'미분류';const[t,u]=k.split('|');return u?`${OTL(t)} › ${u}`:OTL(t)};
 const otOpts=cur=>OTABS.map(t=>`<optgroup label="${esc(OTL(t))}"><option value="${esc(t)}" ${cur===t?'selected':''}>${esc(OTL(t))}${OSUB[t].length?' (하위 없음)':''}</option>${OSUB[t].map(u=>`<option value="${esc(t+'|'+u)}" ${cur===t+'|'+u?'selected':''}>${esc(OTL(t))} › ${esc(u)}</option>`).join('')}</optgroup>`).join('');
-const inOsub=(it,k=S.osub)=>{if(!k||k==='all')return true;if(k==='none')return!osubOf(it);const[t,u]=k.split('|');if(osubOf(it)!==t)return false;return!u||vSubOf(it.ven)===u};
+const MOT='백산폰 주문';const curOsub=()=>{const k=S.osub||'all';return typeof isMob==='function'&&isMob()&&!String(k).startsWith(MOT)?MOT:k};
+const inOsub=(it,k=curOsub())=>{if(!k||k==='all')return true;if(k==='none')return!osubOf(it);const[t,u]=k.split('|');if(osubOf(it)!==t)return false;return!u||vSubOf(it.ven)===u};
 async function otSave(vs,key){const m={...otMap()},sb={...otSub()};const[t,u]=(key||'').split('|');vs.forEach(v=>{if(!key||key==='__none'){delete m[v];delete sb[v]}else{m[v]=t;if(u)sb[v]=u;else delete sb[v]}});{const o=S.settings?.otabs||{};const nd={...o,map:m,sub:sb};if(await wr(()=>api.set('settings','otabs',nd))){S.settings.otabs=nd;return true}}return false}
 const catDD=(sel,o={})=>{const cs=catsOf(sel);const opts=[...new Set([...CATS(),...cs])];return`<div class="cdd ${o.cls||''}" ${o.id?`data-id="${esc(o.id)}"`:''} ${o.name?`data-name="${esc(o.name)}"`:''} data-orig="${esc(cs.join(','))}" data-ph="${esc(o.ph||'선택')}" ${o.short?'data-short="1"':''}${o.w?` style="width:${o.w}px"`:''}><button type="button" class="cddb ${o.bcls||'sel'}" ${o.dis?'disabled':''}><span class="cddt">${cs.length?esc(o.short?catShort(cs):cs.join(', ')):`<span class="mu">${esc(o.ph||'선택')}</span>`}</span></button><div class="cddp" hidden>${opts.map(c=>`<label class="ck"><input type="checkbox" ${o.name?`name="${esc(o.name)}"`:''} value="${esc(c)}" ${cs.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div></div>`};
 const ddVal=dd=>[...dd.querySelectorAll('.cddp input:checked')].map(x=>x.value).join(',');
@@ -844,7 +902,7 @@ const unitOpts=(base,key,cur)=>{const extra=S.settings?.units?.[key]||[];const u
 const achk=it=>S.admin?`<td><label class="ck"><input type="checkbox" class="asel" data-id="${esc(it.id)}" ${S.asel.has(it.id)?'checked':''} aria-label="선택"></label></td>`:'';
 const ahead=arr=>S.admin?`<th style="width:40px"><label class="ck"><input type="checkbox" id="aAll" ${arr.length&&arr.every(it=>S.asel.has(it.id))?'checked':''} aria-label="전체 선택"></label></th>`:'';
 /* 체크할 때 표 전체를 다시 그리지 않고 선택 수·버튼만 바꾼다 */
-function aselUpd(){const n=selIn(filtered());const q=x=>$$('#view '+x);
+function aselUpd(){if(isMob()&&S.view==='items')stats();const n=selIn(filtered());const q=x=>$$('#view '+x);
   q('.asn').forEach(e=>e.textContent=n);q('[data-act=bulk],[data-act=assign],[data-act=unassign],[data-act=assignClr]').forEach(b=>b.disabled=!n);
   q('[data-act=aClr]').forEach(b=>b.hidden=!n);q('[data-act=bulkDel]').forEach(b=>{b.disabled=!n;b.textContent='선택 품목 삭제'+(n?` (${n})`:'')});
   const all=$('#aAll');if(all){const bx=q('input.asel');all.checked=bx.length>0&&bx.every(c=>c.checked)}if(S.reorder)rsPaint()}
@@ -876,7 +934,7 @@ function projHead(){
   const H=histSv(),v=S.view==='orders'?viewSv():activeSv(),kp=svKp(v)===50?' · <b>유지수량 50%</b>':'';
   if(!v)return`<h1>재고조사 없음<span class="tg">대기</span></h1><p class="note">진행 중인 재고조사가 없습니다${S.view==='orders'?' · 실시간 입력 기준':''}</p>`;
   const tag=`<span class="tg ${H?'':'on'}">${H?'마감':'진행중'}</span>`;let m='';
-  if(isMob()&&S.view!=='orders')return`<h1>${esc(v.title)}${tag}<small class="mdt">${esc(v.ym||'')} · ${esc(mdTxt(v.due))}까지</small></h1>`;
+  if(isMob())return`<h1>${esc(v.title)}${tag}<small class="mdt">${esc(mdTxt(v.due))}까지</small></h1>`;
   const rs=Object.values(S.sres).filter(r=>r.sid===v.id);
   if(S.view==='orders'){m=H?`마감 ${v.closedAt?esc(stamp(v.closedAt)):''} 기록 · 열람 전용${kp} · <a href="#orders" data-act="ovsNow">현재 주문관리로 돌아가기</a>`
       :`${esc(mdTxt(v.due))}까지 · 실시간 입력 기준${kp}`}
@@ -1034,8 +1092,8 @@ function otabDlg(){if(!S.admin)return;const m={...otMap()};const vs=[...new Set(
   $('#otAll').onclick=()=>{const bx=$$('#dlb .otg input');const all=bx.every(x=>x.checked);bx.forEach(x=>x.checked=!all);$('#otAll').textContent=all?'전체 선택':'선택 해제';cnt()};
   $('#otApply').onclick=async()=>{const sel=$$('#dlb .otg input:checked').map(x=>x.value);const t=$('#otT').value;if(!sel.length){toast('구매처를 체크하세요');return}if(!t){toast('분류를 고르세요');return}
     if(await otSave(sel,t)){toast(`${sel.length}곳을 ${t==='__none'?'미분류':otLbl(t)}(으)로 분류했습니다`);render();otabDlg()}}}
-function osubNav(){const all=orderItems(allItems(),!(typeof histSv==='function'&&histSv()));const c=k=>all.filter(it=>inOsub(it,k)).length;const cp=k=>all.filter(it=>{if(!inOsub(it,k))return false;const o=oq(it);return !o.od&&N(o.v)>=1}).length;const nn=c('none');const L=[['all','전체'],...OTABS.flatMap(t=>[[t,OTL(t)],...OSUB[t].map(u=>[t+'|'+u,otName(t+'|'+u,u),1])]),...(nn?[['none','미분류']]:[])];if(S.osub==='none'&&!nn)S.osub='all';
-  return`<div class="osh">주문 분류</div><nav class="osub">${L.map(([k,l,sub])=>`<button type="button" data-osub="${esc(k)}" class="${(S.osub||'all')===k?'on':''} ${k==='all'||k==='none'?'sm':''} ${sub?'subi':''}"><span>${sub?'<i class="sbr">ㄴ</i>':OTC[k]?`<i class="otd" style="background:${OTC[k]}"></i>`:''}${esc(l)}</span>${(n=>`<em class="${n?'pk':''}">${n}</em>`)(cp(k))}${S.dev&&k!=='all'&&k!=='none'?`<i class="oed" data-oed="${esc(k)}" title="이름 바꾸기" role="button" aria-label="이름 바꾸기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i>`:''}</button>`).join('')}</nav>`}
+function osubNav(){const all=orderItems(allItems(),!(typeof histSv==='function'&&histSv()));const c=k=>all.filter(it=>inOsub(it,k)).length;const cp=k=>all.filter(it=>{if(!inOsub(it,k))return false;const o=oq(it);return !o.od&&N(o.v)>=1}).length;const nn=c('none');const MB=isMob();const L=MB?[[MOT,OTL(MOT)],...OSUB[MOT].map(u=>[MOT+'|'+u,otName(MOT+'|'+u,u),1])]:[['all','전체'],...OTABS.flatMap(t=>[[t,OTL(t)],...OSUB[t].map(u=>[t+'|'+u,otName(t+'|'+u,u),1])]),...(nn?[['none','미분류']]:[])];if(S.osub==='none'&&!nn)S.osub='all';const CUR=curOsub();
+  return`<div class="osh">주문 분류</div><nav class="osub">${L.map(([k,l,sub])=>`<button type="button" data-osub="${esc(k)}" class="${CUR===k?'on':''} ${k==='all'||k==='none'?'sm':''} ${sub?'subi':''}"><span>${sub?'<i class="sbr">ㄴ</i>':OTC[k]?`<i class="otd" style="background:${OTC[k]}"></i>`:''}${esc(l)}</span>${(n=>`<em class="${n?'pk':''}">${n}</em>`)(cp(k))}${S.dev&&k!=='all'&&k!=='none'?`<i class="oed" data-oed="${esc(k)}" title="이름 바꾸기" role="button" aria-label="이름 바꾸기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i>`:''}</button>`).join('')}</nav>`}
 function chrome(){
   const v=S.view;const tabs=S.acct?TABS[S.admin?'admin':'user'].filter(([k])=>!isMob()||MTABS[S.admin?'admin':'user'].includes(k)):[];
   $('#nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${k===v?'on':''}">${l}${k==='orders'?` <em id="nOrd">${orderItems(allItems(),true).length}</em>`:''}</a>`).join('');
@@ -1055,7 +1113,11 @@ function stats(){
   const soon=base.filter(it=>(dleft(S.counts[it.id]?.exp)??999)<=90).length;
   const ov=['count','items','orders'].includes(S.view);$('header.top').classList.toggle('ov',ov);
   if(ov){$('#ovt').innerHTML=projHead();$('#ovb').innerHTML=''}else{$('#ovt').innerHTML='';$('#ovb').innerHTML=''}
-  if(isMob()){$('#stats').innerHTML=`<div class="st"><span class="big">${done}<small style="display:inline"> / ${mine.length}</small></span><small>재고입력</small></div><div class="st ${soon?'al':''}"><span class="big">${soon}</span><small>유효기간 3개월 이내</small></div>`;return}
+  if(isMob()){const ms=QB.querySelector('.mst');
+    if(S.view==='count'||S.view==='orders'){$('#stats').innerHTML='';ms.innerHTML=`<div class="st"><span class="big">${done}<small style="display:inline"> / ${mine.length}</small></span><small>재고입력</small></div>`;return}
+    ms.innerHTML='';
+    if(S.view==='items'){const tot=filtered().length,sn=filtered().filter(it=>S.asel.has(it.id)).length;$('#stats').innerHTML='';ms.innerHTML=`<div class="st"><span class="big">${sn}<small style="display:inline"> / ${tot}</small></span><small>선택항목/총 개수</small></div>`;return}
+    $('#stats').innerHTML=`<div class="st"><span class="big">${done}<small style="display:inline"> / ${mine.length}</small></span><small>재고입력</small></div><div class="st ${soon?'al':''}"><span class="big">${soon}</span><small>유효기간 3개월 이내</small></div>`;return}
   $('#stats').innerHTML=`<div class="st"><span class="big">${done}<small style="display:inline;font-size:15px"> / ${mine.length}</small></span><small>조사 입력 (현재 보기)</small></div><div class="st"><span class="big">${ord}</span><small>주문 대상 품목${mineOn?' (내 담당)':''}</small></div><div class="st ${soon?'al':''}"><span class="big">${soon}</span><small>유효기간 90일 이내${mineOn?' (내 담당)':''}</small></div>`;
 }
 function bar(){
@@ -1074,7 +1136,7 @@ function bar(){
     $('#bar').innerHTML=`<div class="bar${H?'':' mhide'}" style="flex:1 1 100%">${H?'<button class="btn pri" data-act="cvsNow">현재 재고조사로 돌아가기</button><button class="btn" data-act="svHistC">지난 재고조사</button>':svBtns()}</div>
     <div class="bar" style="flex:1 1 100%">${H?'':`<button class="btn ${S.reorder?'pk':''}" data-act="reorder">${S.reorder?'순서 변경 완료':'순서 변경'}</button>`}${mine}${exp}${clr}${S.reorder&&!H?(S.dev?rsTools():'<span class="note"><b style="color:var(--pk)">순서 변경 중</b> · ⠿를 끌어 옮긴 뒤 ‘순서 변경 완료’를 누르세요.</span>'):''}<span class="sp"></span><span class="qslot"></span></div>`;return}
   if(v==='items'&&S.admin){const h=`${clr}${S.reorder?rsTools():''}`;$('#bar').style.display=h?'':'none';$('#bar').innerHTML=h;return}
-  if(v==='orders'){$('#bar').innerHTML=`<button class="btn pri" data-act="oImg">주문표 생성</button><button class="btn" data-act="svHist">지난 주문표</button>${S.admin?'<button class="btn" data-act="otabSet">구매처 분류</button>':''}${clr}`;return}
+  if(v==='orders'){if(isMob()){$('#bar').innerHTML='';return}$('#bar').innerHTML=`<button class="btn pri" data-act="oImg">주문표 생성</button>${isMob()?'':`<button class="btn" data-act="svHist">지난 주문표</button>${S.admin?'<button class="btn" data-act="otabSet">구매처 분류</button>':''}`}${clr}`;return}
   {const h=`${mine}${exp}${clr}`;$('#bar').innerHTML=h?h+`<span class="sp"></span>${seg}`:'';$('#bar').style.display=h||seg?'':'none'}
 }
 $('#bar').addEventListener('change',e=>{const t=e.target;if(t.id==='fQ')return;
@@ -1132,7 +1194,7 @@ function view(){
   if(S.mode==='loading'||!S.acct)return;
   const qf=document.activeElement===QI,qs=[QI.selectionStart,QI.selectionEnd];
   (VIEWS[S.view]||VIEWS.count)();
-  placeQ(qf,qs);mobTab();MSC();if(NF){const f=NF;NF=null;const r=$$('#view tr[data-id]').find(x=>x.dataset.id===f.id),i=r?.querySelector(f.sel);if(i){i.focus();i.select?.()}}
+  placeQ(qf,qs);applyMHV();mobTab();MSC();if(NF){const f=NF;NF=null;const r=$$('#view tr[data-id]').find(x=>x.dataset.id===f.id),i=r?.querySelector(f.sel);if(i){i.focus();i.select?.()}}
   if(S.mode==='live'&&S.admin&&S.platEdit===false&&!$('#view .pw'))$('#view').insertAdjacentHTML('afterbegin','<div class="demo pw">관리자로 로그인했지만, 지금 이 브라우저의 Claude 계정은 이 프로그램의 <b>편집자</b> 권한이 없어 품목·단가 저장이 거부됩니다. 소유자에게 공유 설정에서 편집자로 초대해 달라고 하세요. (재고 수량·유효기간·메모 입력은 됩니다)</div>');
   if(S.mode==='demo'&&!$('#view .demo'))$('#view').insertAdjacentHTML('afterbegin',`<div class="demo">체험 모드입니다. 샘플 데이터로 모든 기능을 눌러볼 수 있지만 저장·공유되지 않습니다. ${esc(S.demoMsg||'')}</div>`);
 }
@@ -1182,7 +1244,7 @@ const MSC=(()=>{let ly=scrollY,hid=false,raf=0;
 let MZ=(()=>{try{return Math.min(1.6,Math.max(0.4,+localStorage.getItem('inv.mz')||1))}catch(e){return 1}})();
 function mzSet(z){MZ=Math.round(Math.min(1.6,Math.max(0.4,z))*100)/100;try{localStorage.setItem('inv.mz',MZ)}catch(e){}document.documentElement.style.setProperty('--mz',MZ);const l=$('#mzL');if(l)l.textContent=Math.round(MZ*100)+'%'}
 function mscSetup(){const on=isMob()&&['count','items','orders'].includes(S.view)&&!!S.acct;document.body.classList.toggle('msc',on);
-  const cols=on?[$('header.hd'),S.view==='orders'?$('#oside'):null,$('#ovt'),$('#bar'),...$$('#view>*:not(.scroll)')].filter(Boolean):[];
+  const cols=on?[$('header.hd'),$('#ovt')].filter(Boolean):[];
   $$('.mcol').forEach(x=>{if(!cols.includes(x)){x.classList.remove('mcol');x.style.removeProperty('--h')}});
   if(!on)return;mzSet(MZ);
   if(!document.body.classList.contains('hdh'))cols.forEach(x=>{x.classList.add('mcol');x.style.setProperty('--h',(x.scrollHeight+20)+'px')});else cols.forEach(x=>x.classList.add('mcol'));
@@ -1199,17 +1261,29 @@ function colDlg(){const h=mHid();
   $('#dlb').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;if(x==='close'){D.close();return}
     if(x==='all')$$('#dlb [data-mc]').forEach(c=>c.checked=true);
     if(x==='ok'){const hid=$$('#dlb [data-mc]').filter(c=>!c.checked).map(c=>c.dataset.mc);try{localStorage.setItem('inv.mcols',JSON.stringify(hid))}catch(e){}D.close();render()}}}
+const mHidV=()=>{try{return new Set(JSON.parse(localStorage.getItem('inv.mcols.'+S.view)||'[]'))}catch(e){return new Set()}};
+const thL=th=>(th.textContent||'').replace(/[↕↑↓▲▼]/g,'').trim();
+function colDlgV(){const h=mHidV();const ths=$$('#view .ct thead tr:first-child th').map(thL).filter((l,i,a)=>l&&a.indexOf(l)===i);if(!ths.length){toast('이 화면에서는 쓸 수 없는 메뉴입니다');return}
+  dlg(`<h2>표시 항목</h2><p class="note" style="margin:0 0 10px">${S.view==='items'?'품목관리':'주문관리'} 표에 보일 열을 고르세요. 이 기기(휴대폰·태블릿)에만 적용됩니다.</p><div class="mcl">${ths.map((l,i)=>`<label class="ck mcr"><input type="checkbox" data-mc="${esc(l)}" ${l==='상품명'?'checked disabled':h.has(l)?'':'checked'}> ${esc(l)}${l==='상품명'?' <small>(항상 표시)</small>':''}</label>`).join('')}</div><div class="acts"><button class="btn" data-x="all">모두 보기</button><button class="btn pri" data-x="ok">적용</button></div>`);
+  $('#dlb').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;if(x==='close'){D.close();return}
+    if(x==='all')$$('#dlb [data-mc]').forEach(c=>c.checked=true);
+    if(x==='ok'){const hid=$$('#dlb [data-mc]').filter(c=>!c.checked).map(c=>c.dataset.mc);try{localStorage.setItem('inv.mcols.'+S.view,JSON.stringify(hid))}catch(e){}D.close();render()}}}
+function applyMHV(){if(!isMob()||!['items','orders'].includes(S.view))return;const h=mHidV();const t=$('#view .ct');if(!t||!t.tHead)return;const hr=t.tHead.rows[0];if(!hr)return;
+  const idx=[];[...hr.cells].forEach((c,i)=>{if(h.has(thL(c)))idx.push(i)});if(!idx.length)return;const n=hr.cells.length;
+  const cols=t.querySelectorAll('colgroup col');if(cols.length===n)idx.forEach(i=>cols[i].style.display='none');
+  [...t.rows].forEach(r=>{if(r.cells.length!==n)return;idx.forEach(i=>{if(r.cells[i])r.cells[i].style.display='none'})})}
 /* 모바일 더보기(⋮) 메뉴 */
 const MTABS={admin:['count','orders','items'],user:['count']};
 function moreMenu(btn){let m=$('#mMenu');if(m){m.remove();return}const tabs=TABS[S.admin?'admin':'user'],main=MTABS[S.admin?'admin':'user'];const v=activeSv();
-  const g1=[['표시 항목','cols'],['순서 변경','reorder'],['지난 재고조사','svHistC']],g2=[];
-  if(S.admin){g2.push(['재고조사 생성','svNew']);if(v)g2.push(['재고조사 마감','svClose'],['재고조사 설정','svEdit'])}
+  const g1=S.view==='items'?[['표시 항목','cols'],...(S.admin?[['새 품목 등록','new']]:[])]:S.view==='orders'?[['표시 항목','cols']]:[['표시 항목','cols'],['순서 변경','reorder'],['지난 재고조사','svHistC']],g2=[];
+  if(S.admin&&S.view==='count'){g2.push(['재고조사 생성','svNew']);if(v)g2.push(['재고조사 마감','svClose'],['재고조사 설정','svEdit'])}
   const B=g=>g.map(([l,a])=>`<button data-m="${a}">${l}</button>`).join('');
   m=document.createElement('div');m.id='mMenu';m.innerHTML=B(g1)+(g2.length?'<hr>'+B(g2):'')+'<hr><button data-m="logout">로그아웃</button>';
   document.body.append(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';
   setTimeout(()=>document.addEventListener('click',function cl(e){if(e.target.closest('#mMenu')&&!e.target.closest('button'))return;document.removeEventListener('click',cl,true);m.remove()},true),0);
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.mv){location.hash=b.dataset.mv;return}const a=b.dataset.m;
-    if(a==='cols'){colDlg();return}
+    if(a==='cols'){S.view==='count'?colDlg():colDlgV();return}
+    if(a==='new'){itemForm();return}
     if(a==='users'||a==='logout'||a==='dev'){$(`#me [data-act=${a}]`)?.click();return}
     const go=()=>{const t=$(`#bar [data-act=${a}],#view [data-act=${a}]`);if(t)t.click();else toast('이 화면에서는 쓸 수 없는 메뉴입니다')};
     if(S.view!=='count'){location.hash='count';setTimeout(go,450)}else go()}}
@@ -1288,27 +1362,30 @@ VIEWS.orders=()=>{
   const base=filtered().filter(it=>inOsub(it));const arr=orderItems(base);const H=histSv(),HS=H?hstock():null,kpv=svKp(viewSv());
   const hid=H?0:base.filter(it=>{const o=oq(it);return o.hidden&&o.calc>=1}).length;
   const ids=new Set(arr.map(i=>i.id));[...S.sel].forEach(i=>{if(!ids.has(i))S.sel.delete(i)});
-  if(!arr.length){$('#view').innerHTML=H?`<div class="card empty"><b>${esc(H.title)}에 기록된 주문이 없습니다</b><span class="mu">마감할 때 주문관리 목록에 있던 품목이 기록됩니다.${H.ord?'':' 이 재고조사는 주문 기록 기능이 생기기 전에 마감되었습니다.'}</span><button class="btn" data-act="ovsNow">현재 주문관리로 돌아가기</button></div>`:`<div class="card empty"><b>주문할 품목이 없습니다</b><span class="mu">재고조사에서 현재고를 입력하면 유지수량에 못 미치는 품목이 여기에 모입니다.</span>${hid?`<button class="btn" data-act="unhide">제외한 ${hid}개 품목 되돌리기</button>`:''}${Object.values(S.cf).some(Boolean)?'<button class="btn" data-act="clrAll">필터 모두 해제</button>':''}</div>`;return}
+  const MOB=isMob(),nSel=[...S.sel].filter(i=>arr.some(it=>it.id===i)).length;
+  const chips=MOB?`<div class="mchips">${(()=>{const AL=orderItems(allItems(),!(typeof histSv==='function'&&histSv()));return OSUB[MOT].map(u=>{const k=MOT+'|'+u,n=AL.filter(it=>{if(!inOsub(it,k))return false;const o=oq(it);return!o.od&&N(o.v)>=1}).length;return`<button data-osub="${esc(k)}" class="${curOsub()===k?'on':''}">${esc(otName(k,u))}<em class="${n?'pk':''}">${n}</em></button>`}).join('')})()}</div>`:'';
+  const MTR=MOB?`<div class="bar obar mtr">${H?'':'<button class="btn pri" data-act="oImg">주문표 생성</button>'}<label class="ck osk"><input type="checkbox" id="oShort" ${oShort()?'checked':''}> 간략히 보기</label>${hid?`<span class="note"><a href="#orders" data-act="unhide">제외 ${hid}개 되돌리기</a></span>`:''}</div>`:'';
+  if(!arr.length){$('#view').innerHTML=(MOB?MTR+chips:'')+(H?`<div class="card empty"><b>${esc(H.title)}에 기록된 주문이 없습니다</b><span class="mu">마감할 때 주문관리 목록에 있던 품목이 기록됩니다.${H.ord?'':' 이 재고조사는 주문 기록 기능이 생기기 전에 마감되었습니다.'}</span><button class="btn" data-act="ovsNow">현재 주문관리로 돌아가기</button></div>`:`<div class="card empty"><b>주문할 품목이 없습니다</b><span class="mu">재고조사에서 현재고를 입력하면 유지수량에 못 미치는 품목이 여기에 모입니다.</span>${hid?`<button class="btn" data-act="unhide">제외한 ${hid}개 품목 되돌리기</button>`:''}${Object.values(S.cf).some(Boolean)?'<button class="btn" data-act="clrAll">필터 모두 해제</button>':''}</div>`);return}
   const n=S.sel.size,all=n===arr.length;
   const sv=viewSv()||svList()[0];const subs=sv?Object.values(S.sres).filter(r=>r.sid===sv.id).sort((a,b)=>b.at-a.at):[];
   const gs=groups(arr,'ven');
-  $('#view').innerHTML=`<div class="bar obar">
+  $('#view').innerHTML=MTR+`<div class="bar obar ${MOB?'oselr'+(nSel?'':' mhide'):''}">
    ${H?'':`<span class="oact"><span class="note">선택 <b id="oSelN">${[...S.sel].filter(i=>arr.some(it=>it.id===i)).length}</b>개</span><button class="btn sm" data-act="oSelDone">주문완료</button><button class="btn sm ohb" data-act="oSelHold">보류</button><button class="btn trb" data-act="oSelDel" title="선택한 품목을 주문목록에서 빼기" aria-label="선택한 품목을 주문목록에서 빼기">${TRASH}</button><button class="lnk" data-act="oSelClr">선택 해제</button></span>`}
-   <label class="ck osk"><input type="checkbox" id="oShort" ${oShort()?'checked':''}> 간략히 보기</label>${hid?`<span class="note"><a href="#orders" data-act="unhide">제외한 ${hid}개 되돌리기</a></span>`:''}
+   ${MOB?'':`<label class="ck osk"><input type="checkbox" id="oShort" ${oShort()?'checked':''}> 간략히 보기</label>${hid?`<span class="note"><a href="#orders" data-act="unhide">제외한 ${hid}개 되돌리기</a></span>`:''}`}
    <span class="sp"></span><span class="qslot"></span>
-  </div>
+  </div>${chips}
   <div class="scroll tw"><table class="t ct pk fx ${oShort()?'osh':''}"><colgroup><col style="width:84px"><col style="min-width:${nmColW()}px">${oShort()?'':'<col style="width:150px"><col style="width:58px"><col style="width:70px">'}<col style="width:150px"><col style="width:300px"><col style="width:104px"></colgroup><thead><tr><th class="c">${H?'':`<label class="ck odk"><input type="checkbox" class="oall" ${arr.length&&arr.every(it=>S.sel.has(it.id))?'checked':''} aria-label="전체 선택" title="전체 선택"></label>`}</th>${pth('상품명','','name')}<th><span class="pr ph"><span class="a">${hsb('현재고','cur')}</span><i>/</i><span class="b">${hsb(kpv===50?'유지 50%':'유지량','keep')}</span></span></th><th>단위</th><th class="r">산출</th>${pth('주문수량','r','ord')}<th>메모</th>${hth('mgr','담당')}</tr></thead>
   ${gs.map(([v,l0])=>{const l=[...l0].sort((a,b)=>(oq(a).od?1:0)-(oq(b).od?1:0));const nd=l.filter(it=>oq(it).od).length,gd=nd===l.length;return[v,l,nd,gd]}).sort((a,b)=>(a[3]?1:0)-(b[3]?1:0)).map(([v,l,nd,gd])=>{
    return`<tbody class="${gd?'gdn':''}"><tr class="gh"><td><label class="ck odk"><input type="checkbox" class="gsl" data-v="${esc(v)}" ${l.length&&l.every(it=>S.sel.has(it.id))?'checked':''} ${H?'disabled':''} aria-label="${esc(v)} 전체 선택"></label></td><td colspan="7">${esc(v)}${(()=>{if(otMap()[v]==='백산폰 주문'){const t=telFmt(vInfo()[v]?.tel);return t?`<span class="vacc">${t.map(x=>`<span class="vtel">${esc(x)}</span>`).join('')}</span>`:''}if(otMap()[v]!=='주문요청')return'';const o=vInfo()[v]||{};const p=[];if(o.url)p.push(lnk(o.url));if(o.uid)p.push(`<span class="vcr">ID <b class="sel">${esc(o.uid)}</b>${cpyB(o.uid,'아이디')}</span>`);if(o.upw)p.push(`<span class="vcr">PW <b class="sel">${esc(o.upw)}</b>${cpyB(o.upw,'패스워드')}</span>`);return p.length?`<span class="vacc">${p.join('')}</span>`:''})()}${nd?`<span>주문완료 ${nd}${gd?' · <b>모두 주문완료</b>':''}</span>`:''}</td></tr>
    ${l.map(it=>{const o=oq(it),c=H?{q:HS[it.id]}:S.counts[it.id]||{};return`<tr data-id="${esc(it.id)}" class="${o.od?'odn':''} ${isHold(it.id)?'ohd':''} ${S.sel.has(it.id)?'osel':''}"><td><label class="ck odk"><input type="checkbox" class="osl" data-id="${esc(it.id)}" ${S.sel.has(it.id)?'checked':''} ${H?'disabled':''} aria-label="선택"></label></td>
-    <td>${o.od?'<span class="dbg">주문완료</span>':''}${isHold(it.id)?'<span class="hbg">보류</span>':''}${nmCell(it,{ne:1})}${isCHA(it.ven)&&it.link?`<span class="nlk">${lnk(it.link)}</span>`:''}</td>
+    <td>${o.od?'<span class="dbg">주문완료</span>':''}${isHold(it.id)?'<span class="hbg">보류</span>':''}${nmCell(it,{ne:1})}${isCHA(it.ven)&&it.link?`<span class="nlk">${lnk(it.link)}</span>`:''}${isMob()&&it.omemo?`<span class="omm-m">📝 ${esc(it.omemo)}</span>`:''}</td>
     <td class="num nw"><span class="pr"><span class="a">${has(c.q)&&c.q!=='-'?`<b>${fmt(c.q)}</b>`:'<span class="mu">–</span>'}</span><i>/</i><span class="b">${ekCell(it,kpv)}</span></span></td><td class="nw">${esc(it.unit)}</td><td class="r num nw">${fmt(o.calc)}${o.rule?'<em class="rl">조건</em>':''}</td>
     <td class="nw"><span class="oqw">${H?`<b class="num oqv">${fmt(o.v)}</b>`:`<input class="in num w5" data-oq="${esc(it.id)}" type="number" min="0" value="${esc(o.v)}" aria-label="주문수량">`}<small class="u">${esc(it.unit)}</small></span>${o.man?'<em class="rl">수정</em>':''}</td>
     <td class="omc">${it.omemo?`<span class="omm">${esc(it.omemo)}</span>`:''}${c.memo?`<small>${esc(c.memo)}</small>`:''}</td><td class="nw">${mgrB(it)}</td></tr>`}).join('')}</tbody>`}).join('')}
   </table></div>`;
 };
 const curOrder=()=>orderItems(filtered().filter(it=>S.view!=="orders"||inOsub(it)));
-function oSelUpd(){const vis=new Set(curOrder().map(i=>i.id));const n=[...S.sel].filter(i=>vis.has(i)).length;const e=$('#oSelN');if(e)e.textContent=n;const oa=$('#view input.oall');if(oa){oa.checked=!!vis.size&&n===vis.size;oa.indeterminate=n>0&&n<vis.size}const co=curOrder();$$('#view input.gsl').forEach(g=>{const l=co.filter(it=>(it.ven||'(미지정)')===g.dataset.v);g.checked=!!l.length&&l.every(it=>S.sel.has(it.id))})}
+function oSelUpd(){const vis=new Set(curOrder().map(i=>i.id));const n=[...S.sel].filter(i=>vis.has(i)).length;$('#view .oselr')?.classList.toggle('mhide',!n);const e=$('#oSelN');if(e)e.textContent=n;const oa=$('#view input.oall');if(oa){oa.checked=!!vis.size&&n===vis.size;oa.indeterminate=n>0&&n<vis.size}const co=curOrder();$$('#view input.gsl').forEach(g=>{const l=co.filter(it=>(it.ven||'(미지정)')===g.dataset.v);g.checked=!!l.length&&l.every(it=>S.sel.has(it.id))})}
 async function setHold(ids,on){const sv=svTag();let n=0;for(const i of ids){if(!!S.orders[i]?.hold===on)continue;const ex=!!S.oRaw[i];S.oRaw[i]={...(S.oRaw[i]||{}),hold:on,sv};if(await wr(()=>api.upd('orders',i,{hold:on,sv},S.mode==='live'?ex:undefined)))n++}renorm();render();if(n)toast(`${n}개 품목을 ${on?'보류로 표시':'보류 해제'}했습니다`)}
 async function setOd(ids,on){const sv=svTag(),now=Date.now();const ch=[];
   for(const i of ids){const it=S.items[i];if(!it)continue;if(!!S.orders[i]?.od===on)continue;const o=oq({...it,id:i},true);const d=on?{od:true,odAt:now,sv,at:S.orders[i]?.at||now,q0:o.v}:{od:false,odAt:null,sv};ch.push([i,d,S.oRaw[i],!!S.orders[i]])}
@@ -1568,9 +1645,11 @@ function openMgPick(btn,id){
 /* ---------- dialog ---------- */
 /* PC 앱 창: 최소 너비 1720 (설치한 앱 창에서만 되돌림) */
 (()=>{const MINW=1720;let t=0;const fix=()=>{try{if(!matchMedia('(display-mode: standalone)').matches)return;if(innerWidth>=MINW||screen.availWidth<MINW+20)return;const w=Math.min(screen.availWidth,outerWidth+(MINW-innerWidth));window.resizeTo(w,outerHeight);if(screenX+w>screen.availWidth)window.moveTo(Math.max(0,screen.availWidth-w),screenY)}catch(e){}};addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fix,350)});addEventListener('load',fix);setTimeout(fix,600)})();
-const QB=document.createElement('div');QB.className='qbx';QB.innerHTML='<span class="mzb"><button type="button" data-z="-" aria-label="표 축소">−</button><button type="button" data-z="fit" id="mzL" title="화면 너비에 맞추기">100%</button><button type="button" data-z="+" aria-label="표 확대">＋</button></span><input class="in" id="fQ" type="search" placeholder="상품명, 성분명(별칭), 구매처 등 검색" autocomplete="off" aria-label="검색">';const QI=QB.querySelector('#fQ');
-QB.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;if(z==='+')mzSet(MZ+0.1);else if(z==='-')mzSet(MZ-0.1);else{const t=$('#view>.scroll.tw table'),sc=$('#view>.scroll.tw');if(t&&sc){for(let k=0;k<6;k++){const w=t.getBoundingClientRect().width,cw=sc.clientWidth-2;if(Math.abs(w-cw)<4)break;mzSet(Math.min(1,MZ*cw/w));if(MZ<=0.4||MZ>=1&&w<=cw)break}}}});
-function placeQ(qf,qs){const V0=$('#view');const sl=isMob()?null:(V0.querySelector('.qslot')||$('#bar .qslot'));if(sl){sl.appendChild(QB);if(qf){QI.focus();try{QI.setSelectionRange(qs[0],qs[1])}catch(_){}}return}const tw=V0.querySelector('.scroll.tw')||V0.querySelector('.tw');if(tw)tw.parentNode.insertBefore(QB,tw);else{const d=V0.querySelector('.demo');if(d)d.after(QB);else V0.prepend(QB)}if(qf){QI.focus();try{QI.setSelectionRange(qs[0],qs[1])}catch(_){}}}
+const QB=document.createElement('div');QB.className='qbx';QB.innerHTML='<div class="mst"></div><span class="mzb"><button type="button" data-z="-" aria-label="표 축소">−</button><button type="button" data-z="fit" id="mzL" title="화면 너비에 맞추기">100%</button><button type="button" data-z="+" aria-label="표 확대">＋</button></span><input class="in" id="fQ" type="search" placeholder="상품명, 성분명(별칭), 구매처 등 검색" autocomplete="off" aria-label="검색">';const QI=QB.querySelector('#fQ');
+const MZB=QB.querySelector('.mzb');MZB.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;if(z==='+')mzSet(MZ+0.1);else if(z==='-')mzSet(MZ-0.1);else{const t=$('#view>.scroll.tw table'),sc=$('#view>.scroll.tw');if(t&&sc){for(let k=0;k<6;k++){const w=t.getBoundingClientRect().width,cw=sc.clientWidth-2;if(Math.abs(w-cw)<4)break;mzSet(Math.min(1,MZ*cw/w));if(MZ<=0.4||MZ>=1&&w<=cw)break}}}});
+function placeQ(qf,qs){const V0=$('#view');const MC=isMob()&&['count','orders','items'].includes(S.view)&&!!S.acct;document.body.classList.toggle('mcq',MC);['count','orders','items'].forEach(v=>document.body.classList.toggle('mv-'+v,MC&&S.view===v));
+  {const row=!MC?null:S.view==='count'?$('#bar>.bar:last-child'):S.view==='orders'?$('#view>.obar.mtr'):$('#view>.asgw:not(.a2)>span');if(row){if(MZB.parentNode!==row)row.prepend(MZB)}else if(MZB.parentNode!==QB)QB.insertBefore(MZB,QI)}
+  if(MC){const st=$('#stats');if(st){st.after(QB);if(qf){QI.focus();try{QI.setSelectionRange(qs[0],qs[1])}catch(_){}}return}}const sl=isMob()?null:(V0.querySelector('.qslot')||$('#bar .qslot'));if(sl){sl.appendChild(QB);if(qf){QI.focus();try{QI.setSelectionRange(qs[0],qs[1])}catch(_){}}return}const tw=V0.querySelector('.scroll.tw')||V0.querySelector('.tw');if(tw)tw.parentNode.insertBefore(QB,tw);else{const d=V0.querySelector('.demo');if(d)d.after(QB);else V0.prepend(QB)}if(qf){QI.focus();try{QI.setSelectionRange(qs[0],qs[1])}catch(_){}}}
 let qT=0;const qRun=()=>{clearTimeout(qT);qT=setTimeout(()=>{if(S.f.q===QI.value)return;S.f.q=QI.value;view();stats();fit()},220)};
 QI.addEventListener('input',e=>{if(e.isComposing)return;qRun()});QI.addEventListener('compositionend',qRun);
 QI.addEventListener('keydown',e=>{if(e.key==='Escape'&&QI.value){QI.value='';qRun()}});
@@ -1606,7 +1685,7 @@ function itemForm(id){
    <label>유효기간 (달력·직접 입력)<input class="in" name="exp" type="date" value="${esc(c.exp||'')}"></label>
    <label>유지수량 <b>*</b><span class="iu"><input class="in num" name="keep" type="number" min="0" value="${esc(it.keep)}" ${dis}><i class="ut">${esc(it.unit)}</i></span></label>
    ${ro?`<label>현재고<span class="iu"><input class="in num" name="q" type="number" min="0" step="any" value="${esc(c.q??'')}" ${id&&notMine(id)?'readonly data-nm="1"':''}><i class="ut">${esc(it.unit)}</i></span>${id&&notMine(id)?`<span class="nmw" hidden>내 담당재고가 아닙니다. 그래도 입력하시겠습니까? <button type="button" class="btn sm pri" data-nmy="1">예</button> <button type="button" class="btn sm" data-nmn="1">아니오</button></span>`:''}</label>`:`<div class="flg"><span class="lb">표시 설정</span><label class="ck"><input type="checkbox" name="need" ${it.need?'checked':''}> 필요시 주문 <sup class="nst">*</sup></label><label class="ck"><input type="checkbox" name="hide" ${it.hide?'checked':''}> <span style="white-space:nowrap">조사 보류</span> <small class="mu" style="white-space:nowrap">(입력 비활성화)</small></label></div>`}
-   <label class="wide">기타 메모<input class="in" name="memo" value="${esc(c.memo||'')}"></label>${ro?'':`<label class="wide">주문 메모 <small class="mu">(주문관리 메모란에 표시)</small><input class="in" name="omemo" value="${esc(it.omemo||'')}" placeholder="예: 박스 단위로만 주문 가능" ${dis}></label>`}${ro?'':`<label class="wide lkf" ${isCHA(it.ven)?'':'hidden'}>링크 <small class="mu">(CHA 구매처 품목 주문 주소)</small><input class="in" name="link" value="${esc(it.link||'')}" placeholder="https://..."></label>`}
+   <label class="wide">기타 메모<input class="in" name="memo" value="${esc(c.memo||'')}"></label>${ro&&it.omemo?`<label class="wide">주문 메모<input class="in" value="${esc(it.omemo)}" disabled></label>`:''}${ro?'':`<label class="wide">주문 메모 <small class="mu">(주문관리 메모란에 표시)</small><input class="in" name="omemo" value="${esc(it.omemo||'')}" placeholder="예: 박스 단위로만 주문 가능" ${dis}></label>`}${ro?'':`<label class="wide lkf" ${isCHA(it.ven)?'':'hidden'}>링크 <small class="mu">(CHA 구매처 품목 주문 주소)</small><input class="in" name="link" value="${esc(it.link||'')}" placeholder="https://..."></label>`}
    <div class="wide rule"><label class="ck"><input type="checkbox" class="rck" name="ron" ${it.rule?.on?'checked':''} ${dis}> <b>상세조건 : 최소 주문수량</b></label>
      현재고가 <input class="in" name="rth" type="number" min="0" value="${esc(it.rule?.th)}" ${dis}> <span class="ut">${esc(it.unit||'개')}</span> 이하이면 주문수량을 <input class="in" name="rqty" type="number" min="0" value="${esc(it.rule?.qty)}" ${dis}> <span class="ut">${esc(it.unit||'개')}</span>(으)로 설정
      <span class="note" style="flex-basis:100%">조건을 켜지 않으면 주문수량 = 유지수량 − 현재고 입니다.</span></div>
@@ -2097,6 +2176,7 @@ document.addEventListener('change',e=>{const t=e.target;const dd=t.closest&&t.cl
   const v=ddVal(dd).split(',').filter(Boolean);dd.querySelector('.cddt').innerHTML=v.length?esc(dd.dataset.short?catShort(v):v.join(', ')):`<span class="mu">${esc(dd.dataset.ph||'선택')}</span>`},true);
 addEventListener('scroll',e=>{if(e.target.closest&&e.target.closest('.cddp'))return;cddCloseAll()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')cddCloseAll()});
+document.addEventListener('click',e=>{const b=e.target.closest('.mchips [data-osub]');if(!b)return;e.preventDefault();const k=b.dataset.osub;S.osub=curOsub()===k?MOT:k;S.sel.clear();render()});
 $('#oside').addEventListener('click',async e=>{const ed=e.target.closest('[data-oed]');if(ed){e.preventDefault();e.stopPropagation();if(!S.dev)return;const k=ed.dataset.oed;const cur=k.includes('|')?otName(k,k.split('|')[1]):OTL(k);const nv=await askText('이름 바꾸기',`‘${cur}’의 새 이름`,'저장',cur);if(nv==null)return;const v=nv.trim();if(!v)return;const o=S.settings?.otabs||{};const lbl={...(o.lbl||{}),[k]:v};if(await wr(()=>api.set('settings','otabs',{...o,lbl}))){S.settings.otabs={...o,lbl};toast(`‘${v}’(으)로 바꿨습니다`);render()}return}
   const b=e.target.closest('[data-osub]');if(!b)return;e.preventDefault();S.osub=b.dataset.osub;S.sel.clear();render()});
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}}}
