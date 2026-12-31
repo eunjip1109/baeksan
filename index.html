@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ba9adf"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="app-version" content="beta 0.1.0">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,8 +433,10 @@ dialog .rule .rck:not(:checked):not(:disabled){background:#fff}
  .mchips button em.pk{background:var(--pk);color:#fff}
  .mchips button.on{background:#13233d;color:#fff;border-color:#13233d}
 }
+#gate .appver{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font:500 12.5px "Noto Sans KR",system-ui,sans-serif;color:#ffffffa6;letter-spacing:.02em;pointer-events:none}
+dialog .acts .mver{margin-right:auto;align-self:center;font-size:12.5px;color:var(--mu);white-space:nowrap}
 </style>
-<div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form></div>
+<div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form><div class="appver" id="gVer"></div></div>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
 
 <script src="config.js"></script>
@@ -554,7 +557,8 @@ dialog .rule .rck:not(:checked):not(:disabled){background:#fff}
         '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="keep" '+(keep()?'checked':'')+' style="width:18px;height:18px"> 이 기기에서 로그인 유지</label>'+
         '<div id="sbLE" style="color:#b42318;font-size:14px;min-height:20px">'+(msg||'')+'</div>'+
         '<button style="padding:14px;border:0;border-radius:12px;background:#0f2a4a;color:#fff;font:inherit;font-weight:700;cursor:pointer">로그인</button>'+
-        '<p style="margin:0;color:#5b6676;font-size:13px">아이디·비밀번호를 잊었다면 관리자에게 재설정을 요청하세요.</p></form></div>');
+        '<p style="margin:0;color:#5b6676;font-size:13px">아이디·비밀번호를 잊었다면 관리자에게 재설정을 요청하세요.</p></form>'+
+        '<div style="position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:#ffffffa6;pointer-events:none">백산재고 '+((document.querySelector('meta[name=app-version]')||{}).content||'')+'</div></div>');
       document.body.appendChild(w);var F=w.querySelector('form'),E=F.elements,er=w.querySelector('#sbLE'),btn=F.querySelector('button');
       setTimeout(function(){E.lid.focus()},50);
       F.onsubmit=async function(e){e.preventDefault();var lid=E.lid.value.trim(),pw=E.pw.value;if(!lid||!pw){er.textContent='아이디와 비밀번호를 입력하세요';return}
@@ -608,6 +612,8 @@ dialog .rule .rck:not(:checked):not(:disabled){background:#fff}
 <script>
 try{document.documentElement.dataset.theme=localStorage.getItem('inv.theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}
 {
+const APPV=document.querySelector('meta[name=app-version]')?.content||'';
+{const g=document.getElementById('gVer');if(g)g.textContent='백산재고 '+APPV}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=v=>{const n=parseFloat(String(v??'').replace(/[,\s원₩]/g,''));return isFinite(n)?n:0};
@@ -1743,7 +1749,7 @@ function myAcct(){
    <label>새 비밀번호 (6자 이상)<input class="in" name="pw1" type="password" autocomplete="new-password"></label>
    <label>새 비밀번호 확인<input class="in" name="pw2" type="password" autocomplete="new-password"></label></div>
    <p class="note" style="margin:0">${S.admin?'이름·아이디는 ‘사용자 관리’에서 바꿉니다.':'이름·아이디 변경은 관리자에게 요청하세요.'}</p>
-   <p class="err" id="maErr"></p><div class="acts"><button type="button" class="btn" data-x="close">닫기</button><button class="btn pri" id="maSave" hidden>비밀번호 저장</button></div></form>`);
+   <p class="err" id="maErr"></p><div class="acts"><span class="mver">백산재고 ${esc(APPV)}</span><button type="button" class="btn" data-x="close">닫기</button><button class="btn pri" id="maSave" hidden>비밀번호 저장</button></div></form>`);
   eyes($('#maF'));$('#maPwB').onclick=()=>{$('#maPw').style.display='grid';$('#maSave').hidden=false;$('#maPwB').hidden=true;$('#maF').elements.pw0.focus()};$('#maF').onsubmit=async e=>{e.preventDefault();const E=e.target.elements,er=$('#maErr');
     if(window.__sbAuth){if(!E.pw1.value)return er.textContent='새 비밀번호를 입력하세요';if(E.pw1.value.length<6)return er.textContent='새 비밀번호는 6자 이상이어야 합니다';if(E.pw1.value!==E.pw2.value)return er.textContent='새 비밀번호가 서로 다릅니다';
       try{await window.__sbAuth.changePw(E.pw0.value,E.pw1.value)}catch(x){return er.textContent=x.message}D.close();toast('비밀번호를 바꿨습니다');return}
