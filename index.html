@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ba9adf"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.1.1">
+<meta name="app-version" content="beta 0.1.2">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -497,9 +497,13 @@ dialog .acts .mver{margin-right:auto;align-self:center;font-size:12.5px;color:va
         (async function(){ensureChan();if(!cache[c])cache[c]=await fetchCol(c);f(snap(c))})().catch(function(e){console.error(e);window.__sbErr=e;showErr(e)});
         return function(){subs[c]=(subs[c]||[]).filter(function(x){return x!==f})}}}},
       doc:function(path){var i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
-        set:async function(d){chk(await sb.from('docs').upsert({col:c,id:id,data:d,updated_at:new Date().toISOString()}));(cache[c]=cache[c]||{})[id]=d;emit(c)},
-        update:async function(d){var r=chk(await sb.rpc('doc_merge',{p_col:c,p_id:id,p_patch:d}));(cache[c]=cache[c]||{})[id]=r.data;emit(c)},
-        delete:async function(){chk(await sb.from('docs').delete().eq('col',c).eq('id',id));if(cache[c])delete cache[c][id];emit(c)}}}
+        // 화면 먼저 바꾸고(낙관적 반영) 서버 저장은 뒤에서. 실패하면 되돌린다
+        set:async function(d){var C=cache[c]=cache[c]||{},had=id in C,old=C[id];C[id]=d;emit(c);
+          try{chk(await sb.from('docs').upsert({col:c,id:id,data:d,updated_at:new Date().toISOString()}))}catch(e){if(had)C[id]=old;else delete C[id];emit(c);throw e}},
+        update:async function(d){var C=cache[c]=cache[c]||{},had=id in C,old=C[id];C[id]=Object.assign({},old||{},d);emit(c);
+          try{var r=chk(await sb.rpc('doc_merge',{p_col:c,p_id:id,p_patch:d}));if(r.data)C[id]=r.data}catch(e){if(had)C[id]=old;else delete C[id];emit(c);throw e}},
+        delete:async function(){var C=cache[c]=cache[c]||{},had=id in C,old=C[id];delete C[id];emit(c);
+          try{chk(await sb.from('docs').delete().eq('col',c).eq('id',id))}catch(e){if(had)C[id]=old;emit(c);throw e}}}}
     }}
   function showErr(e){var b=document.getElementById('sbErr');if(!b){b=document.createElement('div');b.id='sbErr';b.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;background:#b42318;color:#fff;padding:12px 18px;border-radius:12px;font:14px/1.5 system-ui;box-shadow:0 6px 24px #0004;max-width:90vw';document.body.appendChild(b)}
     b.innerHTML='저장소에 연결하지 못했습니다: '+esc(e&&e.message||e)+' <a href="#" onclick="window.__sbAuth&&window.__sbAuth.logout();return false" style="color:#fff;font-weight:700;margin-left:8px">다시 로그인</a>'}
@@ -707,6 +711,8 @@ const sbSrc=c=>RAWC[c]?S[RAWC[c]]:S[c];
 function sbx(c,id,d){d=clean(d);const k=c+SBS+id,src=sbSrc(c);if(!(k in SBX.b))SBX.b[k]=src[id]===undefined?null:src[id];SBX.v[k]={...(SBX.v[k]||{}),...d};src[id]={...(src[id]||{}),...d};if(RAWC[c])renorm();if(!sbTold){sbTold=true;toast('개발자 계정 입력은 저장되지 않습니다 · 로그아웃하면 원래대로 돌아갑니다',4000)}changed(c,[id]);return true}
 function sbReapply(c,next){for(const k in SBX.v){const i=k.indexOf(SBS);if(k.slice(0,i)!==c)continue;const id=k.slice(i+1);SBX.b[k]=next[id]===undefined?null:next[id];next[id]={...(next[id]||{}),...SBX.v[k]}}}
 function sbReset(){const ks=Object.keys(SBX.b);for(const k of ks){const i=k.indexOf(SBS),c=k.slice(0,i),id=k.slice(i+1),src=sbSrc(c),o=SBX.b[k];if(!src)continue;if(o==null)delete src[id];else src[id]=o}SBX.b={};SBX.v={};sbTold=false;if(ks.length)renorm()}
+/* 여러 건 저장: 8개씩 동시에 보내 빠르게. 실패가 나면 새로 시작하지 않음 */
+async function pool(L,f,n=8){let i=0,ok=0,stop=false;await Promise.all(Array.from({length:Math.min(n,L.length)},async()=>{while(!stop&&i<L.length){const x=L[i++];if(await f(x))ok++;else stop=true}}));return ok}
 async function wr(f){try{await f();return true}catch(e){toast('저장하지 못했습니다. 권한이 없거나 연결이 끊겼습니다.');console.error(e);return false}}
 function sub(c,first){
   let got=false;
@@ -1291,8 +1297,8 @@ async function cReset(){if(!curSv()||histC())return;
    $('#dlb').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;D.close();res(x==='close'?null:x)};D.addEventListener('close',()=>res(null),{once:true})});
   if(!sc)return;const L=sc==='all'?every:mine;if(!L.length)return;
   if(!await ask('입력값 초기화',`${sc==='all'?'<b>모든 품목</b>':'<b>내 담당 품목</b>'}의 현재고 <b>${L.length}개</b>를 지웁니다.${sc==='all'?' 다른 직원이 입력한 값도 함께 지워집니다.':''} 되돌릴 수 없습니다.`,'초기화',true))return;
-  toast('현재고를 지우는 중…');let n=0;
-  for(const it of L){const d={q:'',qs:svTag(),at:Date.now(),by:S.acct.id};if(S.dev)sbx('counts',it.id,d);else if(!await wr(()=>api.upd('counts',it.id,d)))break;n++}
+  toast('현재고를 지우는 중…');const tg=svTag(),now=Date.now();
+  const n=S.dev?(L.forEach(it=>sbx('counts',it.id,{q:'',qs:tg,at:now,by:S.acct.id})),L.length):await pool(L,it=>wr(()=>api.upd('counts',it.id,{q:'',qs:tg,at:now,by:S.acct.id})),10);
   toast(`현재고 ${n}개를 지웠습니다`);render()}
 /* 모바일 더보기(⋮) 메뉴 */
 const MTABS={admin:['count','orders','items'],user:['count']};
@@ -1409,7 +1415,8 @@ VIEWS.orders=()=>{
 };
 const curOrder=()=>orderItems(filtered().filter(it=>S.view!=="orders"||inOsub(it)));
 function oSelUpd(){const vis=new Set(curOrder().map(i=>i.id));const n=[...S.sel].filter(i=>vis.has(i)).length;$('#view .oselr')?.classList.toggle('mhide',!n);const e=$('#oSelN');if(e)e.textContent=n;const oa=$('#view input.oall');if(oa){oa.checked=!!vis.size&&n===vis.size;oa.indeterminate=n>0&&n<vis.size}const co=curOrder();$$('#view input.gsl').forEach(g=>{const l=co.filter(it=>(it.ven||'(미지정)')===g.dataset.v);g.checked=!!l.length&&l.every(it=>S.sel.has(it.id))})}
-async function setHold(ids,on){const sv=svTag();let n=0;for(const i of ids){if(!!S.orders[i]?.hold===on)continue;const ex=!!S.oRaw[i];S.oRaw[i]={...(S.oRaw[i]||{}),hold:on,sv};if(await wr(()=>api.upd('orders',i,{hold:on,sv},S.mode==='live'?ex:undefined)))n++}renorm();render();if(n)toast(`${n}개 품목을 ${on?'보류로 표시':'보류 해제'}했습니다`)}
+async function setHold(ids,on){const sv=svTag();const L=ids.filter(i=>!!S.orders[i]?.hold!==on).map(i=>[i,!!S.oRaw[i]]);L.forEach(([i])=>S.oRaw[i]={...(S.oRaw[i]||{}),hold:on,sv});renorm();render();
+  const n=await pool(L,([i,ex])=>wr(()=>api.upd('orders',i,{hold:on,sv},S.mode==='live'?ex:undefined)));renorm();render();if(n)toast(`${n}개 품목을 ${on?'보류로 표시':'보류 해제'}했습니다`)}
 async function setOd(ids,on){const sv=svTag(),now=Date.now();const ch=[];
   for(const i of ids){const it=S.items[i];if(!it)continue;if(!!S.orders[i]?.od===on)continue;const o=oq({...it,id:i},true);const d=on?{od:true,odAt:now,sv,at:S.orders[i]?.at||now,q0:o.v}:{od:false,odAt:null,sv};ch.push([i,d,S.oRaw[i],!!S.orders[i]])}
   if(!ch.length){render();return}
@@ -1507,7 +1514,7 @@ async function vSaveAll(){if(!S.admin)return;const rows=$$('#vtb tr[data-vn]');c
   const nm={...cur};for(const x of ent){const base={...(cur[x.old]||{})};delete nm[x.old];const{name,...f}=x.f;nm[x.name]={...base,...f}}
   const ren=ent.filter(x=>x.name!==x.old);
   /* 이름이 바뀐 업체의 품목 구매처도 함께 변경 */
-  for(const x of ren){for(const it of allItems().filter(it=>it.ven===x.old)){if(!await wr(()=>api.upd('items',it.id,{ven:x.name})))return;S.items[it.id]={...S.items[it.id],ven:x.name}}}
+  for(const x of ren){const L=allItems().filter(it=>it.ven===x.old);if(await pool(L,async it=>{if(!await wr(()=>api.upd('items',it.id,{ven:x.name})))return false;S.items[it.id]={...S.items[it.id],ven:x.name};return true})<L.length)return}
   if(!await wr(()=>api.set('settings','vendors',{map:nm})))return;S.settings.vendors={map:nm};
   /* 주문 분류(이름 변경 포함) */
   {const o=S.settings?.otabs||{};const m={...(o.map||{})},sb={...(o.sub||{})};let ch=!!ren.length;
@@ -2080,19 +2087,19 @@ document.addEventListener('click',async e=>{
   if(a==='oImg')return openExport('order',pickIds());
   if(a==='xlsSv'){if(!b.dataset.id)return;b.disabled=true;try{await xlsSv(b.dataset.id)}catch(err){console.error(err);toast('엑셀을 만들지 못했습니다')}b.disabled=false;return}
   if(a==='oShare')return openExport('order',pickIds(),'share');
-  if(a==='unhide'){for(const it of filtered())if(S.orders[it.id]?.hidden)await wr(()=>api.upd('orders',it.id,{hidden:false,sv:svTag()}));return}
+  if(a==='unhide'){await pool(filtered().filter(it=>S.orders[it.id]?.hidden),it=>wr(()=>api.upd('orders',it.id,{hidden:false,sv:svTag()})));return}
   if(a==='oDel'){const ls=curOrder();if(!ls.length)return;
     dlg(`<h2>주문목록에서 삭제</h2><p class="note" style="margin:0">뺄 품목을 고르세요. 다음 재고조사 때 현재고를 새로 입력하면 필요할 경우 다시 나타납니다.</p>
      <div class="odl">${groups(ls,'ven').map(([v,l])=>`<b>${esc(v)}</b>${l.map(it=>`<label class="ck"><input type="checkbox" class="odx" value="${esc(it.id)}"> ${esc(it.name)} <small class="mu">${fmt(oq(it).v)}${esc(it.unit)}${oq(it).od?' · 주문완료':''}</small></label>`).join('')}`).join('')}</div>
      <div class="acts"><button class="btn" data-x="close">취소</button><button class="btn pk" id="odxOk">선택 품목 빼기</button></div>`);
-    $('#odxOk').onclick=async()=>{const ids=$$('.odx:checked').map(c=>c.value);if(!ids.length){toast('뺄 품목을 고르세요');return}for(const i of ids)await wr(()=>api.upd('orders',i,{hidden:true,od:false,at:Date.now(),sv:svTag()}));D.close();toast(ids.length+'개 품목을 뺐습니다')};return}
+    $('#odxOk').onclick=async()=>{const ids=$$('.odx:checked').map(c=>c.value);if(!ids.length){toast('뺄 품목을 고르세요');return}await pool(ids,i=>wr(()=>api.upd('orders',i,{hidden:true,od:false,at:Date.now(),sv:svTag()})));D.close();toast(ids.length+'개 품목을 뺐습니다')};return}
   if(a==='oSelDone'||a==='oSelHold'||a==='oSelDel'||a==='oSelClr'){const vis=new Set(curOrder().map(i=>i.id));const ids=[...S.sel].filter(i=>vis.has(i));
     if(a==='oSelClr'){S.sel.clear();render();return}
     if(!ids.length){toast('먼저 왼쪽 체크박스로 품목을 선택하세요');return}
     if(a==='oSelDone'){const on=!ids.every(i=>S.orders[i]?.od);await setOd(ids,on);S.sel.clear();render();toast(`${ids.length}개 품목을 ${on?'주문완료로 표시':'주문완료 해제'}했습니다`);return}
     if(a==='oSelHold'){const on=!ids.every(i=>S.orders[i]?.hold);await setHold(ids,on);S.sel.clear();render();return}
     if(a==='oSelDel'){if(!await ask('주문목록에서 빼기',`<b>${esc(S.items[ids[0]]?.name||'')}</b>${ids.length>1?` 외 ${ids.length-1}개`:''} 품목을 주문목록에서 빼시겠습니까?<br><small class="mu">다음 재고조사 때 현재고를 새로 입력하면 필요할 경우 다시 나타납니다.</small>`,'예',true,'아니오'))return;
-      for(const i of ids)await wr(()=>api.upd('orders',i,{hidden:true,od:false,at:Date.now(),sv:svTag()}));S.sel.clear();toast(ids.length+'개 품목을 뺐습니다');render();return}}
+      await pool(ids,i=>wr(()=>api.upd('orders',i,{hidden:true,od:false,at:Date.now(),sv:svTag()})));S.sel.clear();toast(ids.length+'개 품목을 뺐습니다');render();return}}
   if(a==='oDone'){const ids=[...S.sel];if(!ids.length)return;const on=!ids.every(i=>S.orders[i]?.od);await setOd(ids,on);S.sel.clear();render();return}
   if(a==='aClr'){S.asel.clear();render();return}
   if(a==='locSort')return locSortDlg();
@@ -2113,13 +2120,13 @@ document.addEventListener('click',async e=>{
     if(v===''&&['ven','maker','loc'].includes(k)){toast('새 값을 입력하세요');$('#bfN')?.focus();return}
     if(!ids.length)return;if(k==='cat'&&!v){toast('물품분류를 하나 이상 체크하세요');return}
     if(!await ask('일괄 변경',`선택한 <b>${ids.length}개</b> 품목의 ${BF[k]}를 <b>${esc((k==='cat'?v.split(',').join(', '):v)||(k==='ocat'?'미분류':'빈 값'))}</b>(으)로 바꿉니다.`,'변경'))return;
-    let n=0;const done=[];for(const i of ids){if(await wr(()=>api.upd('items',i,{[k]:v}))){n++;done.push(i);if(k==='loc')S.items[i]={...S.items[i],loc:v}}else break}
+    const done=[];const n=await pool(ids,async i=>{if(await wr(()=>api.upd('items',i,{[k]:v}))){done.push(i);if(k==='loc')S.items[i]={...S.items[i],loc:v};return true}return false});
     if(k==='loc'&&done.length)await relocate(done);
     toast(`${n}개 품목의 ${BF[k]}를 바꿨습니다`);render();return}
   if(a==='bulkDel'||a==='trashDel'){if(!S.admin)return;const vis=new Set(filtered().map(i=>i.id));const ids=[...S.asel].filter(i=>vis.has(i)&&S.items[i]);if(!ids.length){toast('삭제할 품목을 먼저 체크하세요');return}
     const nm=ids.slice(0,8).map(i=>esc(S.items[i].name)).join(', ')+(ids.length>8?` 외 ${ids.length-8}개`:'');
     if(!await ask('품목 삭제',`<b>${esc(S.items[ids[0]].name)}</b>${ids.length>1?` 외 ${ids.length-1}개`:''} 삭제하시겠습니까?<br><small class="mu">재고 입력값도 함께 삭제되며 되돌릴 수 없습니다.</small>`,'예',true,'아니오'))return;
-    let n=0;for(const i of ids){if(!await wr(()=>api.del('items',i)))break;await wr(()=>api.del('counts',i));if(S.orders[i])await wr(()=>api.del('orders',i));S.asel.delete(i);n++}
+    const n=await pool(ids,async i=>{if(!await wr(()=>api.del('items',i)))return false;await Promise.all([S.cRaw[i]?wr(()=>api.del('counts',i)):0,S.oRaw[i]?wr(()=>api.del('orders',i)):0]);S.asel.delete(i);return true});
     toast(n+'개 품목을 삭제했습니다');render();return}
   if(a==='assign'||a==='unassign'||a==='assignClr'){if(!S.admin)return;const m=$('#asM')?.value||'';const vis=new Set(filtered().map(i=>i.id));const ids=[...S.asel].filter(i=>vis.has(i)&&S.items[i]);if(!ids.length)return;
     if(a!=='assignClr'&&!m){toast('담당자를 고르세요');return}const nm=m?dn(S.accounts[m]):'';
