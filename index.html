@@ -155,9 +155,11 @@
         try{var em=email(lid);var r=await sb.auth.signInWithPassword({email:em,password:pw});var res;
           if(!r.error){try{await link(sb,r.data.user);res=true}catch(x){await sb.auth.signOut();res=x.message}}
           else if(/not confirmed/i.test(r.error.message))res='수파베이스 설정에서 <b>Confirm email</b>(이메일 확인)을 꺼야 로그인할 수 있습니다.';
+          else if(!/invalid login credentials/i.test(r.error.message||'')){var em2=r.error.message||'',st=r.error.status||'';
+            res=/rate|too many|429/i.test(em2+st)?'로그인 시도가 너무 많아 잠시 막혔습니다. 몇 분 뒤 다시 해 보세요.':/network|fetch|Failed to fetch/i.test(em2)?'서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.':/banned/i.test(em2)?'사용이 중지된 계정입니다. 관리자에게 문의하세요.':'로그인하지 못했습니다 (서버 응답: '+em2.replace(/[<>&]/g,'')+(st?' / '+st:'')+')'}
           else res=await migrate(sb,lid,pw,em);
           if(res===true){w.remove();ready();return}
-          er.innerHTML=res||'아이디 또는 비밀번호가 맞지 않습니다';E.pw.value=''}catch(x){er.textContent='로그인하지 못했습니다: '+(x.message||x)}
+          er.innerHTML=res||'아이디 또는 비밀번호가 맞지 않습니다 <small style="display:block;color:#8a6a6a">(로그인 주소: '+em.replace(/^[^+@]*/,'***').replace(/[<>&]/g,'')+')</small>';E.pw.value=''}catch(x){er.textContent='로그인하지 못했습니다: '+(x.message||x)}
         btn.disabled=false;btn.textContent='로그인'}}
 
     (async function(){var sb=await sbP;if(!sb)return;var s=(await sb.auth.getSession()).data.session;
@@ -201,7 +203,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.3.0">
+<meta name="app-version" content="beta 0.3.1">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
