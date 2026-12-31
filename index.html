@@ -27,7 +27,7 @@
   var store={getItem:function(k){return localStorage.getItem(k)||sessionStorage.getItem(k)},
     setItem:function(k,v){if(keep()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}},
     removeItem:function(k){localStorage.removeItem(k);sessionStorage.removeItem(k)}};
-  async function makeClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:store,storageKey:'baeksan-auth'}})}
+  async function makeClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:store,storageKey:'baeksan-auth',experimental:{passkey:true}}})}
   async function tmpClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'baeksan-tmp'}})}
   async function plainClient(c){await loadScript(SB_JS);return window.supabase.createClient(c.url.replace(/\/+$/,''),c.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'baeksan-setup'}})}
   // 앱 아이디 → 수파베이스 로그인용 메일 주소 (메일은 실제로 보내지 않음)
@@ -101,6 +101,22 @@
       if(up.error){await sb.auth.signOut();return '계정을 전환하지 못했습니다: '+up.error.message}
       await link(sb,su.data.user);return true}
 
+    // 지문·얼굴 로그인(패스키) — 수파베이스 베타 기능
+    var PKOK=!!(window.PublicKeyCredential&&navigator.credentials);
+    function pkErr(e){var c=(e&&(e.code||e.name))||'',m=(e&&e.message)||String(e||'');
+      if(/NotAllowed|AbortError|ABORTED|cancel/i.test(c+' '+m))return '취소했거나 시간이 지났습니다. 다시 눌러 주세요.';
+      if(/passkey_disabled/i.test(c+m))return '수파베이스에서 패스키(Passkeys) 기능이 아직 꺼져 있습니다. 관리자에게 알려 주세요.';
+      if(/credential_exists|InvalidState/i.test(c+m))return '이 기기는 이미 등록되어 있습니다.';
+      if(/credential_not_found/i.test(c+m))return '등록된 지문·얼굴 로그인이 없습니다. 아이디·비밀번호로 로그인한 뒤 ‘내 계정’에서 먼저 등록하세요.';
+      if(/too_many_passkeys/i.test(c+m))return '등록할 수 있는 개수를 넘었습니다. 안 쓰는 기기를 지워 주세요.';
+      if(/SecurityError|rp.?id|origin/i.test(c+m))return '이 주소에서는 지문 로그인을 쓸 수 없습니다. 수파베이스 패스키 설정의 주소를 확인하세요.';
+      if(/not.*(a )?function|undefined/i.test(m))return '지문 로그인 기능을 불러오지 못했습니다. 앱을 껐다 켜 주세요.';
+      return '지문·얼굴 로그인을 하지 못했습니다: '+m}
+    window.__sbPk={ok:PKOK,
+      reg:async function(name){var sb=await sbP;if(!sb.auth.registerPasskey)throw new Error(pkErr(new Error('registerPasskey undefined')));var r=await sb.auth.registerPasskey(name?{friendlyName:name}:undefined);if(r.error)throw new Error(pkErr(r.error));
+        if(name&&r.data&&r.data.id&&!r.data.friendly_name){try{await sb.auth.passkey.update({passkeyId:r.data.id,friendlyName:name})}catch(e){}}return r.data},
+      list:async function(){var sb=await sbP;if(!sb.auth.passkey)return [];var r=await sb.auth.passkey.list();if(r.error)throw new Error(pkErr(r.error));var d=r.data;return Array.isArray(d)?d:(d&&(d.passkeys||d.items))||[]},
+      del:async function(id){var sb=await sbP;var r=await sb.auth.passkey.delete({passkeyId:id});if(r.error)throw new Error(pkErr(r.error))}};
     window.__sbAuth={email:email,
       logout:async function(){try{var sb=await sbP;await sb.auth.signOut()}catch(e){}localStorage.removeItem('inv.sess');sessionStorage.removeItem('inv.sess');location.reload()},
       changePw:async function(old,nw){var sb=await sbP;var u=(await sb.auth.getUser()).data.user;if(!u)throw new Error('다시 로그인해 주세요');
@@ -125,10 +141,15 @@
         '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="keep" '+(keep()?'checked':'')+' style="width:18px;height:18px"> 이 기기에서 로그인 유지</label>'+
         '<div id="sbLE" style="color:#b42318;font-size:14px;min-height:20px">'+(msg||'')+'</div>'+
         '<button style="padding:14px;border:0;border-radius:12px;background:#0f2a4a;color:#fff;font:inherit;font-weight:700;cursor:pointer">로그인</button>'+
+        (PKOK?'<button type="button" id="sbPk" style="padding:13px;border:1px solid #0f2a4a;border-radius:12px;background:#fff;color:#0f2a4a;font:inherit;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 11c0 3.5-1 6-2.5 8"/><path d="M8 4.5A8 8 0 0 1 20 11c0 1.5-.1 3-.4 4.4"/><path d="M4.5 8.5A8 8 0 0 0 4 11c0 2 .3 3.7.9 5"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0c0 3-.6 5.6-1.8 7.8"/></svg>지문·얼굴로 로그인</button>':'')+
         '<p style="margin:0;color:#5b6676;font-size:13px">아이디·비밀번호를 잊었다면 관리자에게 재설정을 요청하세요.</p></form>'+
         '<div style="position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:#ffffffa6;pointer-events:none">백산재고 '+((document.querySelector('meta[name=app-version]')||{}).content||'')+'</div></div>');
       document.body.appendChild(w);var F=w.querySelector('form'),E=F.elements,er=w.querySelector('#sbLE'),btn=F.querySelector('button');
       setTimeout(function(){E.lid.focus()},50);
+      var pb=w.querySelector('#sbPk');if(pb)pb.onclick=async function(){localStorage.setItem(KEEP_KEY,E.keep.checked?'1':'0');pb.disabled=true;er.textContent='';var t0=pb.innerHTML;pb.textContent='확인 중…';
+        try{if(!sb.auth.signInWithPasskey)throw new Error('signInWithPasskey undefined');var r=await sb.auth.signInWithPasskey();if(r.error)throw r.error;
+          try{await link(sb,r.data.user)}catch(x){await sb.auth.signOut();throw x}w.remove();ready();return}
+        catch(x){er.innerHTML=/등록되어 있지 않습니다/.test(x.message||'')?x.message:pkErr(x)}pb.disabled=false;pb.innerHTML=t0};
       F.onsubmit=async function(e){e.preventDefault();var lid=E.lid.value.trim(),pw=E.pw.value;if(!lid||!pw){er.textContent='아이디와 비밀번호를 입력하세요';return}
         localStorage.setItem(KEEP_KEY,E.keep.checked?'1':'0');btn.disabled=true;btn.textContent='확인 중…';er.textContent='';
         try{var em=email(lid);var r=await sb.auth.signInWithPassword({email:em,password:pw});var res;
@@ -180,7 +201,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ba9adf"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.1.3">
+<meta name="app-version" content="beta 0.2.0">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -625,6 +646,8 @@ dialog .acts .mver{margin-right:auto;align-self:center;font-size:12.5px;color:va
  html.ios body.msc{height:-webkit-fill-available;height:100dvh}
 }
 @media(max-width:400px){body.mcq #bar>.bar:last-child{gap:4px!important}body.mcq #bar>.bar:last-child .ck{font-size:12px}}
+.pkbox{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:color-mix(in srgb,var(--pn) 70%,transparent)}
+.pkbox .note{margin:0}.pkr{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--ln);color:var(--ink);font-size:13.5px}.pkr:first-child{border-top:0}.pkr small{color:var(--mu)}
 </style>
 <div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form><div class="appver" id="gVer"></div></div>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
@@ -1779,13 +1802,17 @@ function myAcct(){
   dlg(`<h2>내 계정</h2><label class="ck kpbox" style="margin-bottom:4px"><input type="checkbox" id="maDark" ${document.documentElement.dataset.theme==='dark'?'checked':''}> <span><b>다크 모드</b><small class="note" style="display:block">어두운 화면으로 바꿉니다. 이 기기에만 적용됩니다.</small></span></label><label class="ck kpbox" style="margin-bottom:4px"><input type="checkbox" id="maMine" ${mineDef()?'checked':''}> <span><b>접속하면 내 담당 재고를 기본으로 보기</b><small class="note" style="display:block">켜 두면 로그인할 때 재고조사 탭에 ‘내 담당’이 체크된 상태로 열립니다.</small></span></label><form id="maF" novalidate style="display:grid;gap:14px"><div class="fg" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
    <label>이름<input class="in" name="name" value="${esc(S.accounts[a.id]?.name||'')}" placeholder="비우면 아이디로 표시" disabled></label>
    <label>아이디<input class="in" name="lid" value="${esc(a.lid)}" autocomplete="username" disabled></label>
-   </div><button type="button" class="btn" id="maPwB" style="justify-self:start">비밀번호 변경</button>
+   </div><button type="button" class="btn" id="maPwB" style="justify-self:start">비밀번호 변경</button>${window.__sbPk?.ok?`<div class="pkbox"><b>지문·얼굴 로그인</b><small class="note">이 기기에 등록하면 다음부터 로그인 화면에서 ‘지문·얼굴로 로그인’만 누르면 됩니다. 기기마다 따로 등록해야 합니다.</small><div id="pkL" class="note">불러오는 중…</div><button type="button" class="btn" id="pkReg" style="justify-self:start">이 기기 등록</button></div>`:''}
    <div class="fg" id="maPw" style="display:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
    <label>현재 비밀번호 <b>*</b><input class="in" name="pw0" type="password" autocomplete="current-password"></label>
    <label>새 비밀번호 (6자 이상)<input class="in" name="pw1" type="password" autocomplete="new-password"></label>
    <label>새 비밀번호 확인<input class="in" name="pw2" type="password" autocomplete="new-password"></label></div>
    <p class="note" style="margin:0">${S.admin?'이름·아이디는 ‘사용자 관리’에서 바꿉니다.':'이름·아이디 변경은 관리자에게 요청하세요.'}</p>
    <p class="err" id="maErr"></p><div class="acts"><span class="mver">백산재고 ${esc(APPV)}</span><button type="button" class="btn" data-x="close">닫기</button><button class="btn pri" id="maSave" hidden>비밀번호 저장</button></div></form>`);
+  if(window.__sbPk?.ok){const pkLoad=async()=>{const L=$('#pkL');if(!L)return;try{const a=await window.__sbPk.list();L.innerHTML=a.length?a.map(p=>`<div class="pkr"><span>${esc(p.friendly_name||'등록된 기기')}<small> · ${p.created_at?new Date(p.created_at).toLocaleDateString('ko-KR'):''} 등록${p.last_used_at?` · 마지막 사용 ${new Date(p.last_used_at).toLocaleDateString('ko-KR')}`:''}</small></span><button type="button" class="btn sm" data-pkdel="${esc(p.id)}">삭제</button></div>`).join(''):'아직 등록된 기기가 없습니다.'}catch(x){L.textContent=x.message}};
+    pkLoad();$('#pkReg').onclick=async()=>{const b=$('#pkReg');b.disabled=true;const nm=(/iPhone|iPad/.test(navigator.userAgent)?'아이폰':/Android/.test(navigator.userAgent)?'안드로이드 폰':/Mac/.test(navigator.userAgent)?'맥':/Windows/.test(navigator.userAgent)?'윈도우 PC':'기기')+' · '+new Date().toLocaleDateString('ko-KR');
+      try{await window.__sbPk.reg(nm);toast('이 기기를 지문·얼굴 로그인에 등록했습니다');await pkLoad()}catch(x){$('#maErr').textContent=x.message}b.disabled=false};
+    $('#pkL').onclick=async e=>{const id=e.target.closest('[data-pkdel]')?.dataset.pkdel;if(!id)return;if(!await ask('지문·얼굴 로그인 삭제','이 기기의 지문·얼굴 로그인을 지울까요? 그 기기에서는 다시 아이디·비밀번호로 로그인해야 합니다.','삭제',true))return;try{await window.__sbPk.del(id);toast('삭제했습니다')}catch(x){toast(x.message)}myAcct()}}
   eyes($('#maF'));$('#maPwB').onclick=()=>{$('#maPw').style.display='grid';$('#maSave').hidden=false;$('#maPwB').hidden=true;$('#maF').elements.pw0.focus()};$('#maF').onsubmit=async e=>{e.preventDefault();const E=e.target.elements,er=$('#maErr');
     if(window.__sbAuth){if(!E.pw1.value)return er.textContent='새 비밀번호를 입력하세요';if(E.pw1.value.length<6)return er.textContent='새 비밀번호는 6자 이상이어야 합니다';if(E.pw1.value!==E.pw2.value)return er.textContent='새 비밀번호가 서로 다릅니다';
       try{await window.__sbAuth.changePw(E.pw0.value,E.pw1.value)}catch(x){return er.textContent=x.message}D.close();toast('비밀번호를 바꿨습니다');return}
