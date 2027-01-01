@@ -223,7 +223,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.4.1">
+<meta name="app-version" content="beta 0.4.2">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -695,6 +695,13 @@ html.pinch .ptest{position:fixed;left:50%;transform:translateX(-50%);bottom:max(
  body.msc #view .ct button.isl.lw{white-space:nowrap;line-height:1.08;text-align:center;padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}
 }
 @media(max-width:820px){.totop{right:14px;bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));width:46px;height:46px;opacity:.92}body.mkb .totop{display:none!important}}
+@media(max-width:820px){
+ body.mcq #bar>.bar:last-child:has(>.note){flex-wrap:wrap!important;overflow:visible;row-gap:6px!important}
+ body.mcq #bar>.bar:last-child:has(>.note)>.ck{order:10}
+ body.mcq #bar>.bar:last-child:has(>.note)>.btn{flex:1 1 auto}
+ body.mcq #bar>.bar:last-child>.note{flex:0 0 100%;order:5;white-space:normal;font-size:12px;line-height:1.35;margin:0}
+ body.mcq #bar>.bar:last-child>.btn{flex:none;white-space:nowrap}
+}
 </style>
 <div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form><div class="appver" id="gVer"></div></div>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
