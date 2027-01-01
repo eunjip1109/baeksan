@@ -223,7 +223,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.5.1">
+<meta name="app-version" content="beta 0.5.2">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -413,6 +413,7 @@ input.x1{border-color:var(--pk)}input.x2{border-color:var(--wn)}
 .ct td.cq .in{text-align:center}
 .ct .ck2 .sl{margin:0 8px 0 0}
 .ct .gr{width:28px;padding:0 0 0 6px;text-align:center}.grip{cursor:grab;color:var(--mu);font-size:18px;line-height:1;display:inline-block;padding:6px 2px;border-radius:4px;user-select:none}.grip:hover{color:var(--ac);background:var(--soft)}
+/* 순서 변경: 손잡이 칸 전체를 잡는 영역으로 */.ct td.gr{position:relative;padding:0!important;width:36px;min-width:36px}.ct td.gr .grip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;border-radius:0}.ct tr:hover td.gr .grip{color:var(--ac);background:var(--soft)}
 .ct tr.rs td{background:light-dark(#dbe8ff,#1d3357)!important}.ct tr.rcut td{opacity:.5;outline:1px dashed var(--ac);outline-offset:-2px}
 .ct tr.drg td{opacity:.45}.ct tr.dtop td{box-shadow:inset 0 3px 0 var(--pk)}.ct tr.dbot td{box-shadow:inset 0 -3px 0 var(--pk)}
 .mgb{border:0;background:none;padding:0;cursor:pointer;font:inherit}.mgb:hover .mg,.mgb:hover .mu{outline:2px solid var(--ac);outline-offset:1px;border-radius:20px}.kp{display:inline-block;min-width:36px;text-align:right}
