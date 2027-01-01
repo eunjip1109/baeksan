@@ -223,7 +223,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.4.2">
+<meta name="app-version" content="beta 0.4.3">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1257,7 +1257,12 @@ $('#bar').addEventListener('click',e=>{const g=e.target.closest('[data-g]');
   if(e.target.id==='fClr'){S.cf={};S.sort={k:'',d:1};render()}});
 
 function render(){if(!S.acct)return;pend=false;const ok=TABS[S.admin?'admin':'user'].map(t=>t[0]);if(!ok.includes(S.view))S.view=ok[0];
-  const o=$('#view .tw.fit'),st=o&&FITV===S.view?[o.scrollTop,o.scrollLeft]:null;chrome();bar();view();stats();if(Object.keys(S.settings?.labels||{}).length)lbAll();fit(st)}
+  const o=$('#view .tw.fit'),st=o&&FITV===S.view?[o.scrollTop,o.scrollLeft]:null;
+  /* 모바일: 같은 탭을 다시 그릴 때(순서 변경 등) 표 스크롤 위치 유지 */
+  const mo=document.body.classList.contains('msc')?$('#view>.scroll.tw'):null,mst=mo&&RV.v===S.view?[mo.scrollTop,mo.scrollLeft]:null;RV.v=S.view;
+  chrome();bar();view();stats();if(Object.keys(S.settings?.labels||{}).length)lbAll();fit(st);
+  if(mst){const n=$('#view>.scroll.tw');if(n&&n!==mo){n.scrollTop=mst[0];n.scrollLeft=mst[1]}}}
+const RV={v:''};
 /* 표 머리글 위쪽(탭·요약·검색·일괄 변경)은 고정하고 표 안에서만 스크롤 */
 let FITV='';const FW={};
 const unfilt=()=>!S.f.q.trim()&&!S.f.mine&&!S.f.exp&&!S.f.emp&&!Object.values(S.cf).some(Boolean);
