@@ -223,7 +223,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.4.0">
+<meta name="app-version" content="beta 0.4.1">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -691,9 +691,10 @@ html.pinch .ptest{position:fixed;left:50%;transform:translateX(-50%);bottom:max(
  body.msc>header.hd,body.msc>main,body.msc>.svb{transform:translate3d(0,0,0);transition:transform .26s cubic-bezier(.22,.8,.24,1);will-change:transform}
  body.msc.hdh>header.hd,body.msc.hdh>main,body.msc.hdh>.svb{transform:translate3d(0,calc(-1 * var(--ch,0px)),0)!important}
  body.msc #view>.scroll.tw{padding-bottom:var(--ch,0px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
- body.msc #view .ct td.lw{white-space:nowrap;line-height:1.12;font-size:calc(1em * var(--lk,.86));word-break:keep-all}
- body.msc #view .ct button.isl.lw{white-space:nowrap;line-height:1.12;font-size:calc(12.5px * var(--lk,.86))!important;text-align:center;padding-top:2px!important;padding-bottom:2px!important}
+ body.msc #view .ct td.lw{white-space:nowrap;line-height:1.08;word-break:keep-all;padding-top:0!important;padding-bottom:0!important;vertical-align:middle}
+ body.msc #view .ct button.isl.lw{white-space:nowrap;line-height:1.08;text-align:center;padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}
 }
+@media(max-width:820px){.totop{right:14px;bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));width:46px;height:46px;opacity:.92}body.mkb .totop{display:none!important}}
 </style>
 <div class="gate" id="gate" hidden><form class="gbox" id="gform" novalidate></form><div class="appver" id="gVer"></div></div>
 <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
@@ -1291,7 +1292,7 @@ function view(){
   if(S.mode==='loading'||!S.acct)return;
   const qf=document.activeElement===QI,qs=[QI.selectionStart,QI.selectionEnd];
   (VIEWS[S.view]||VIEWS.count)();
-  nmHint();placeQ(qf,qs);applyMHV();mobTab();MSC();locWrap();if(NF){const f=NF;NF=null;const r=$$('#view tr[data-id]').find(x=>x.dataset.id===f.id),i=r?.querySelector(f.sel);if(i){i.focus();i.select?.()}}
+  nmHint();placeQ(qf,qs);applyMHV();mobTab();MSC();locWrap(true);if(NF){const f=NF;NF=null;const r=$$('#view tr[data-id]').find(x=>x.dataset.id===f.id),i=r?.querySelector(f.sel);if(i){i.focus();i.select?.()}}
   if(S.mode==='live'&&S.admin&&S.platEdit===false&&!$('#view .pw'))$('#view').insertAdjacentHTML('afterbegin','<div class="demo pw">관리자로 로그인했지만, 지금 이 브라우저의 Claude 계정은 이 프로그램의 <b>편집자</b> 권한이 없어 품목·단가 저장이 거부됩니다. 소유자에게 공유 설정에서 편집자로 초대해 달라고 하세요. (재고 수량·유효기간·메모 입력은 됩니다)</div>');
   if(S.mode==='demo'&&!$('#view .demo'))$('#view').insertAdjacentHTML('afterbegin',`<div class="demo">체험 모드입니다. 샘플 데이터로 모든 기능을 눌러볼 수 있지만 저장·공유되지 않습니다. ${esc(S.demoMsg||'')}</div>`);
 }
@@ -1357,6 +1358,7 @@ function mscSetup(){const on=isMob()&&['count','items','orders'].includes(S.view
   {const hd=$('header.hd'),ov=$('#ovt');let nx=ov&&ov.nextElementSibling;while(nx&&!nx.getClientRects().length)nx=nx.nextElementSibling;if(!nx)nx=$('#bar');if(hd&&nx){const ch=Math.max(0,Math.round(nx.getBoundingClientRect().top-hd.getBoundingClientRect().top-4));document.body.style.setProperty('--ch',ch+'px')}}
   const sc=$('#view>.scroll.tw');if(!sc||sc.dataset.msc)return;sc.dataset.msc='1';let lt=sc.scrollTop;
   sc.addEventListener('scroll',()=>{const t=sc.scrollTop,b=document.body;if(window.__pzAt&&Date.now()-window.__pzAt<900){lt=t;return}
+    try{TT.classList.toggle('on',t>400)}catch(e){}
     const mx=sc.scrollHeight-sc.clientHeight;if(t<lt&&t>=mx-6){lt=t;return}/* 맨 끝에서 튕기는 움직임은 무시 */
     if(t>lt+8&&t>40){if(!b.classList.contains('hdh'))b.classList.add('hdh')}else if(t<lt-8||t<10){if(b.classList.contains('hdh'))b.classList.remove('hdh')}lt=t},{passive:true});
   if(S.view==='count'&&!sc.querySelector('.mend')){const v=activeSv();const d=document.createElement('div');d.className='mend';d.innerHTML=`<button class="btn pri" ${v?'':'disabled'}>재고조사 완료</button>`;d.firstElementChild.onclick=()=>$('#bar [data-act=svDone]')?.click();sc.append(d)}}
@@ -1396,10 +1398,16 @@ async function cReset(){if(!curSv()||histC())return;
 /* 모든 탭: 표 제목 '상품명' 옆에 필요시 품목 표시 안내 */
 function nmHint(){$$('#view .ct thead th').forEach(th=>{if(th.querySelector('.nmh'))return;const l=(th.textContent||'').replace(/[↕↑↓▲▼]/g,'').trim();if(l!=='상품명')return;th.dataset.lab=l;(th.querySelector('.hf')||th).insertAdjacentHTML('beforeend','<small class="nmh"><b>*</b>필요시 품목</small>')})}
 /* 모바일: 위치 칸은 띄어쓰기마다 줄을 내리고, 행 높이가 늘지 않게 글자를 줄임 */
-function locWrap(){if(!isMob())return;const cells=$$('#view td.locc:not([data-lw]),#view button.isl[data-iex=loc]:not([data-lw])');if(!cells.length)return;
-  const L=cells.map(c=>{const t=(c.textContent||'').trim(),w=t.split(/\s+/).filter(Boolean),tr=c.closest('tr');return{c,w,tr,h0:tr?tr.getBoundingClientRect().height:0}});
-  L.forEach(o=>{o.c.dataset.lw='1';if(o.w.length<2||o.c.querySelector('.mu'))return;o.c.innerHTML=o.w.map(esc).join('<br>');o.c.classList.add('lw');o.k=.86});
-  for(let pass=0;pass<6;pass++){const bad=L.filter(o=>o.k&&o.tr&&o.tr.getBoundingClientRect().height>o.h0+0.5);if(!bad.length)break;bad.forEach(o=>{o.k=Math.max(.5,+(o.k-.08).toFixed(2));o.c.style.setProperty('--lk',o.k)})}}
+const LWC={};
+/* 위치 글자를 줄로 나눔: 띄어쓰기마다, '(' 앞에서, 한글이 3글자 넘으면 3글자씩 */
+function locLines(t){const out=[];String(t||'').trim().split(/\s+/).filter(Boolean).forEach(w=>{w.split(/(?=\()/).forEach(p=>{if(/[가-힣]/.test(p)&&!/^\(/.test(p)&&p.replace(/[^가-힣]/g,'').length>3&&/^[가-힣]+$/.test(p)){for(let k=0;k<p.length;k+=3)out.push(p.slice(k,k+3))}else out.push(p)})});return out}
+function locWrap(reset){if(!isMob())return;if(reset)for(const k in LWC)delete LWC[k];
+  const cells=$$('#view td.locc:not([data-lw]),#view button.isl[data-iex=loc]:not([data-lw])');if(!cells.length)return;
+  const z=MZ||1,L=cells.map(c=>{const w=locLines(c.textContent),tr=c.closest('tr');return{c,w,n:w.length,btn:c.tagName==='BUTTON',h0:tr?tr.getBoundingClientRect().height/z:0,fs:parseFloat(getComputedStyle(c).fontSize)||13}});
+  /* 줄 수마다 한 가지 글자 크기: 가장 낮은 행에 딱 맞는 크기로 통일 */
+  L.forEach(o=>{if(o.n<2)return;const key=(o.btn?'b':'t')+o.n;if(LWC[key])return;const hs=L.filter(x=>x.n===o.n&&x.btn===o.btn&&x.h0>0).map(x=>x.h0);const hm=Math.min(...hs);
+    LWC[key]=Math.max(9,Math.min(o.fs,(hm-(o.btn?10:8))/(o.n*1.08)))});
+  L.forEach(o=>{o.c.dataset.lw='1';if(o.n<2||o.c.querySelector('.mu,svg,i'))return;o.c.innerHTML=o.w.map(esc).join('<br>');o.c.classList.add('lw');o.c.style.fontSize=LWC[(o.btn?'b':'t')+o.n].toFixed(2)+'px'})}
 {const mo=new MutationObserver(()=>{clearTimeout(mo.t);mo.t=setTimeout(locWrap,40)});mo.observe(document.getElementById('view'),{childList:true,subtree:true})}
 /* 모바일 더보기(⋮) 메뉴 */
 const MTABS={admin:['count','orders','items'],user:['count']};
@@ -2296,8 +2304,8 @@ document.addEventListener('contextmenu',e=>{if(!S.dev)return;const th=e.target.c
   const save=async v=>{const m={...(S.settings?.labels||{})};if(!v||v===f)delete m[f];else m[f]=v;closePop();if(await wr(()=>api.set('settings','labels',m))){S.settings=S.settings||{};S.settings.labels=m;$$('#view thead,#bar').forEach(applyLabels);render();toast(v&&v!==f?`‘${f}’ → ‘${v}’로 바꿨습니다`:`‘${f}’를 원래 이름으로 되돌렸습니다`)}};
   F.onsubmit=ev=>{ev.preventDefault();save(F.elements.v.value.trim())};p.querySelector('[data-lr]').onclick=()=>save('')});
 const TT=$('#totop');
-addEventListener('scroll',()=>{TT.classList.toggle('on',scrollY>400);if(POP)closePop()},{passive:true});
-TT.addEventListener('click',()=>{const b=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';$('#view .tw.fit')?.scrollTo({top:0,behavior:b});scrollTo({top:0,behavior:b})});
+addEventListener('scroll',()=>{if(!document.body.classList.contains('msc'))TT.classList.toggle('on',scrollY>400);if(POP)closePop()},{passive:true});
+TT.addEventListener('click',()=>{const b=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';$('#view .tw.fit')?.scrollTo({top:0,behavior:b});if(document.body.classList.contains('msc'))$('#view>.scroll.tw')?.scrollTo({top:0,behavior:b});scrollTo({top:0,behavior:b})});
 addEventListener('error',e=>{if(e.message)toast('오류가 났습니다: '+e.message,5000)});
 addEventListener('unhandledrejection',e=>{toast('오류가 났습니다: '+(e.reason?.message||e.reason||''),5000)});
 /* 탭마다 검색·필터·정렬·묶음 보기를 따로 기억 */
