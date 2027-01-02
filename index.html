@@ -109,7 +109,9 @@
       await link(sb,su.data.user);return true}
 
     // 지문·얼굴 로그인(패스키) — 수파베이스 베타 기능
-    var PKOK=!!(window.PublicKeyCredential&&navigator.credentials);
+    // 휴대폰·태블릿(손가락 입력)만: 지문·얼굴 로그인, 자판 전환 버튼
+    var TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+    var PKOK=TOUCH&&!!(window.PublicKeyCredential&&navigator.credentials);
     function pkErr(e){var c=(e&&(e.code||e.name))||'',m=(e&&e.message)||String(e||'');
       if(/NotAllowed|AbortError|ABORTED|cancel/i.test(c+' '+m))return '취소했거나 시간이 지났습니다. 다시 눌러 주세요.';
       if(/passkey_disabled/i.test(c+m))return '수파베이스에서 패스키(Passkeys) 기능이 아직 꺼져 있습니다. 관리자에게 알려 주세요.';
@@ -142,10 +144,17 @@
     // 로그인 화면 꾸밈: 입력칸은 항상 흰 바탕·검은 글씨, 다크 모드에서는 카드를 어둡게
     var LST='<style id="sbLS">#sbLF .sbl{display:grid;gap:4px;color:#5b6676;font-size:14px}#sbLF .sbk{position:relative;display:block}'+
       '#sbLF .sbi{width:100%;box-sizing:border-box;padding:12px 64px 12px 14px;border:1px solid #cfd6df;border-radius:12px;font:inherit;font-size:17px;color:#111!important;background:#fff!important;color-scheme:light;-webkit-text-fill-color:#111}'+
+      '#sbLF .sbk:not(:has(.sbkb)) .sbi{padding-right:14px}#sbLF .sbk:has(.sbeye) .sbi{padding-right:48px}#sbLF .sbk.t:has(.sbeye) .sbi{padding-right:104px}'+
+      '#sbLF .sbeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:32px;border:0;background:transparent;color:#6b5a85;display:grid;place-items:center;cursor:pointer;padding:0}#sbLF .sbk.t .sbeye{right:58px}'+
       '#sbLF .sbkb{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:32px;min-width:48px;border:1px solid #d9d0e6;border-radius:8px;background:#f4eff9;color:#573780;font:700 12.5px system-ui,sans-serif;cursor:pointer}'+
       'html[data-theme=dark] #sbLF{background:#2c2340!important;color:#f1eaf9!important;box-shadow:0 12px 40px #000a!important}html[data-theme=dark] #sbLF h2{color:#f6f0fd}'+
       'html[data-theme=dark] #sbLF .sbl{color:#cbbfdc}html[data-theme=dark] #sbLF label{color:#e6dcf3!important}html[data-theme=dark] #sbLF p{color:#b9acc9!important}'+
       'html[data-theme=dark] #sbLF .sbi{border-color:#5a4a72}html[data-theme=dark] #sbLF #sbLE{color:#ff9b9b!important}html[data-theme=dark] #sbLF #sbPk{background:#fff!important}</style>';
+    var EYE1='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var EYE0='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+    function eyeInit(f){var b=f.querySelector('.sbeye');if(!b)return;var i=f.querySelector('input[name=pw]');
+      b.addEventListener('pointerdown',function(e){e.preventDefault()});
+      b.onclick=function(){var show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE0:EYE1;b.setAttribute('aria-label',show?'비밀번호 숨기기':'비밀번호 보기')}}
     function kbdInit(f){f.querySelectorAll('.sbkb').forEach(function(b){var i=f.querySelector('input[name='+b.dataset.k+']');var K='baeksan.kbd.'+b.dataset.k;
       function set(m){i.setAttribute('inputmode',m);b.textContent=m==='numeric'?'ABC':'123';b.setAttribute('aria-label',m==='numeric'?'문자 자판으로 바꾸기':'숫자 자판으로 바꾸기')}
       set(localStorage.getItem(K)==='text'?'text':'numeric');
@@ -156,8 +165,8 @@
       var w=el('<div id="sbLogin" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#573780;display:grid;place-items:center;font:15px/1.6 \'Noto Sans KR\',system-ui,sans-serif;color:#0f1b2d">'+
         '<form id="sbLF" autocomplete="on" style="width:min(440px,92vw);background:#fff;border-radius:20px;padding:34px 36px;box-shadow:0 12px 40px #0006;display:grid;gap:12px">'+
         '<h2 style="margin:0 0 6px;font-size:28px">백산재고 로그인</h2>'+
-        '<label class="sbl">아이디<span class="sbk"><input name="lid" autocomplete="username" inputmode="numeric" class="sbi"><button type="button" class="sbkb" data-k="lid" tabindex="-1">ABC</button></span></label>'+
-        '<label class="sbl">비밀번호<span class="sbk"><input name="pw" type="password" autocomplete="current-password" inputmode="numeric" class="sbi"><button type="button" class="sbkb" data-k="pw" tabindex="-1">ABC</button></span></label>'+
+        '<label class="sbl">아이디<span class="sbk"><input name="lid" autocomplete="username" '+(TOUCH?'inputmode="numeric" ':'')+'class="sbi">'+(TOUCH?'<button type="button" class="sbkb" data-k="lid" tabindex="-1">ABC</button>':'')+'</span></label>'+
+        '<label class="sbl">비밀번호<span class="sbk'+(TOUCH?' t':'')+'"><input name="pw" type="password" autocomplete="current-password" '+(TOUCH?'inputmode="numeric" ':'')+'class="sbi"><button type="button" class="sbeye" tabindex="-1" aria-label="비밀번호 보기">'+EYE1+'</button>'+(TOUCH?'<button type="button" class="sbkb" data-k="pw" tabindex="-1">ABC</button>':'')+'</span></label>'+
         '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="keep" '+(keep()?'checked':'')+' style="width:18px;height:18px"> 이 기기에서 로그인 유지</label>'+
         '<div id="sbLE" style="color:#b42318;font-size:14px;min-height:20px">'+(msg||'')+'</div>'+
         '<button style="padding:14px;border:0;border-radius:12px;background:#573780;color:#fff;font:inherit;font-weight:700;cursor:pointer">로그인</button>'+
@@ -165,7 +174,7 @@
         '<p style="margin:0;color:#5b6676;font-size:13px">아이디·비밀번호를 잊었다면 관리자에게 재설정을 요청하세요.</p></form>'+
         '<div style="position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:#ffffffa6;pointer-events:none">백산재고 '+((document.querySelector('meta[name=app-version]')||{}).content||'')+'</div></div>');
       document.body.appendChild(w);var F=w.querySelector('form'),E=F.elements,er=w.querySelector('#sbLE'),btn=F.querySelector('button:not([type=button])');
-      kbdInit(F);setTimeout(function(){E.lid.focus()},50);
+      kbdInit(F);eyeInit(F);setTimeout(function(){E.lid.focus()},50);
       var pb=w.querySelector('#sbPk');if(pb)pb.onclick=async function(){localStorage.setItem(KEEP_KEY,E.keep.checked?'1':'0');pb.disabled=true;er.textContent='';var t0=pb.innerHTML;pb.textContent='확인 중…';
         try{if(!sb.auth.signInWithPasskey)throw new Error('signInWithPasskey undefined');var r=await sb.auth.signInWithPasskey();if(r.error)throw r.error;
           try{await link(sb,r.data.user)}catch(x){await sb.auth.signOut();throw x}w.remove();ready();return}
@@ -223,7 +232,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.5.5">
+<meta name="app-version" content="beta 0.5.6">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
