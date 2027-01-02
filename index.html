@@ -249,9 +249,8 @@
 })();
 </script>
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
-<title>백산재고</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.6.7">
+<title>백산재고</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="app-version" content="beta 0.6.8">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <style>
 /* 글꼴: 나눔스퀘어라운드 (fonts/ 폴더) — 보통(400)=Regular, 중간(500·600)=Bold, 굵게(700·800)=ExtraBold. 자주 쓰는 한글 2,350자 파일 + 나머지 한글은 필요할 때만 */
@@ -751,7 +750,7 @@ header.hd .brand{color:#fff!important}
 .iphw .phs{display:grid;gap:6px;justify-items:start}.iphw .phb2{display:flex;gap:6px;flex-wrap:wrap}.iphw .phs .btn svg{vertical-align:-2px;margin-right:2px}.iphw .phs .note{margin:0;font-size:12px}
 @media(min-width:821px){.iph{width:110px;height:110px}}
 #phLB{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out}#phLB img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:6px}#phLB button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
-#pushAsk{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;max-width:min(560px,calc(100vw - 24px));padding:10px 12px;border-radius:14px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);box-shadow:0 8px 24px #0003;font-size:14px}#pushAsk span{flex:1;min-width:0;word-break:keep-all}#pushAsk small{display:block;color:var(--mu);font-size:12px}#pushAsk .btn{flex:none;white-space:nowrap}
+#pushAsk{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:#0008;touch-action:none;overscroll-behavior:contain}#pushAsk .pac{width:min(360px,100%);padding:22px 20px 18px;border-radius:18px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);box-shadow:0 12px 40px #0006;text-align:center;word-break:keep-all}#pushAsk .pai{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}#pushAsk b{display:block;font-size:17px;font-weight:700;line-height:1.4}#pushAsk small{display:block;margin-top:6px;color:var(--mu);font-size:13.5px;line-height:1.45}#pushAsk .pab{display:flex;gap:8px;margin-top:18px}#pushAsk .pab .btn{flex:1;justify-content:center;white-space:nowrap;min-height:44px;font-size:15px}
 .pkbox .note{margin:0}
 .pkbox .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkbox .pkh .btn{white-space:nowrap;flex:none}
 .pkbox .pkl{display:grid;gap:6px;margin-top:2px}
@@ -1404,7 +1403,7 @@ function view(){
   if(S.mode==='loading'||!S.acct)return;
   const qf=document.activeElement===QI,qs=[QI.selectionStart,QI.selectionEnd];
   (VIEWS[S.view]||VIEWS.count)();
-  nmHint();placeQ(qf,qs);applyMHV();mobTab();MSC();locWrap(true);if(!pushAsk.t)pushAsk.t=setTimeout(pushAsk,2500);if(NF){const f=NF;NF=null;const r=$$('#view tr[data-id]').find(x=>x.dataset.id===f.id),i=r?.querySelector(f.sel);if(i){i.focus();i.select?.()}}
+  nmHint();placeQ(qf,qs);applyMHV();mobTab();MSC();locWrap(true);if(!pushAsk.t)pushAsk.t=setTimeout(pushAsk,300);if(NF){const f=NF;NF=null;const r=$$('#view tr[data-id]').find(x=>x.dataset.id===f.id),i=r?.querySelector(f.sel);if(i){i.focus();i.select?.()}}
   if(S.mode==='live'&&S.admin&&S.platEdit===false&&!$('#view .pw'))$('#view').insertAdjacentHTML('afterbegin','<div class="demo pw">관리자로 로그인했지만, 지금 이 브라우저의 Claude 계정은 이 프로그램의 <b>편집자</b> 권한이 없어 품목·단가 저장이 거부됩니다. 소유자에게 공유 설정에서 편집자로 초대해 달라고 하세요. (재고 수량·유효기간·메모 입력은 됩니다)</div>');
   if(S.mode==='demo'&&!$('#view .demo'))$('#view').insertAdjacentHTML('afterbegin',`<div class="demo">체험 모드입니다. 샘플 데이터로 모든 기능을 눌러볼 수 있지만 저장·공유되지 않습니다. ${esc(S.demoMsg||'')}</div>`);
 }
@@ -1947,7 +1946,8 @@ function ask(title,msg,ok='확인',danger,no='취소'){return new Promise(res=>{
 /* 품목 생성/수정 */
 /* 휴대폰 알림: 담당자에게 기기마다 한 번 물어봄 */
 function pushAsk(){const P=window.__sbPush;if(!P?.ok||S.mode!=='live'||!S.acct||!isMgr(S.accounts[S.acct.id])||Notification.permission!=='default'||LS.get('bk.pushAsk')||$('#pushAsk'))return;
-  const d=document.createElement('div');d.id='pushAsk';d.innerHTML='<span>재고조사 시작·마감 알림을 이 기기로 받을까요?<small>앱이 꺼져 있어도 상단 알림으로 와요.</small></span><button type="button" class="btn sm pri" data-y>받기</button><button type="button" class="btn sm" data-n>나중에</button>';
+  if(D.open){pushAsk.t=setTimeout(pushAsk,500);return}
+  const d=document.createElement('div');d.id='pushAsk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="pac"><div class="pai"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><b>재고조사 시작·마감 알림을<br>이 기기로 받을까요?</b><small>앱이 꺼져 있어도 상단 알림으로 와요.</small><div class="pab"><button type="button" class="btn" data-n>나중에</button><button type="button" class="btn pri" data-y>받기</button></div></div>';['touchmove','wheel'].forEach(t=>d.addEventListener(t,e=>e.preventDefault(),{passive:false}));
   d.onclick=async e=>{if(e.target.closest('[data-n]')){LS.set('bk.pushAsk','later');d.remove();return}if(e.target.closest('[data-y]')){LS.set('bk.pushAsk','yes');d.remove();try{await P.on();toast('이 기기로 알림을 받습니다')}catch(x){toast(x.message||'알림 설정에 실패했습니다')}}};
   document.body.appendChild(d)}
 function phView(src){const d=document.createElement('div');d.id='phLB';d.innerHTML=`<img src="${esc(src)}" alt="제품 사진"><button type="button" aria-label="닫기">✕</button>`;d.onclick=e=>{e.stopPropagation();d.remove()};(document.querySelector('dialog[open]')||document.body).appendChild(d)}
