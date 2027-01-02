@@ -232,7 +232,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.5.9">
+<meta name="app-version" content="beta 0.6.0">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -692,6 +692,16 @@ dialog .acts .mver{margin-right:auto;align-self:center;font-size:12.5px;color:va
 .prev .sheet[hidden]{display:none!important}.prev .xempty{display:grid;place-items:center;min-height:100%;flex:1;color:var(--mu);font-size:14px;padding:40px 10px;text-align:center;align-self:stretch}
 dialog.xl .bar .xall{padding-right:10px;border-right:1px solid var(--ln);margin-right:2px}
 /* 표 안 선택칸: 평소엔 옅은 테두리, 마우스·선택 시에만 탭 색 */.ct td .isl:hover,.ct td select.isl:hover{border-color:color-mix(in srgb,var(--tb) 60%,var(--ln))}.ct td .isl:focus-visible,.ct td select.isl:focus{border-color:var(--tb);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--tb) 22%,transparent)}
+
+/* 다크 모드: 모든 탭 표를 재고조사 탭과 같은 보랏빛 중립 바탕으로 맞추고, 탭 색은 위아래 선·분류 글씨에만 은은하게 */
+:root[data-theme=dark] .ct.pk,:root[data-theme=dark] .ct.or,:root[data-theme=dark] .ct.ye,:root[data-theme=dark] .ct.gn,:root[data-theme=dark] .ct.vn{--tg:#3d2d58;--tz:#241a34}
+:root[data-theme=dark] .ct.pk{--base:#D98A97;--tb:#C97F8C}
+:root[data-theme=dark] .ct.or{--tb:#C9955E}
+:root[data-theme=dark] .ct.ye{--base:#CDB35A;--tb:#BFA650}
+:root[data-theme=dark] .ct.gn{--base:#5FAE98;--tb:#559E8A}
+:root[data-theme=dark] .ct.vn{--base:#9A91D8;--tb:#8C83C9}
+:root[data-theme=dark] .ct.pk tr.ohd>td{background:#2e2340!important;color:#b9acc9}
+.lkw{position:relative;display:block}.lkw .in{padding-right:44px;width:100%}.lkw .lkc{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--mu);display:grid;place-items:center;cursor:pointer}.lkw .lkc:hover{background:var(--soft);color:var(--ac)}
 .pkbox .note{margin:0}
 .pkbox .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkbox .pkh .btn{white-space:nowrap;flex:none}
 .pkbox .pkl{display:grid;gap:6px;margin-top:2px}
@@ -1905,7 +1915,7 @@ function itemForm(id){
    <label>유효기간 (달력·직접 입력)<input class="in" name="exp" type="date" value="${esc(c.exp||'')}"></label>
    <label>유지수량 <b>*</b><span class="iu"><input class="in num" name="keep" type="number" min="0" value="${esc(it.keep)}" ${dis}><i class="ut">${esc(it.unit)}</i></span></label>
    ${ro?`<label>현재고<span class="iu"><input class="in num" name="q" type="number" min="0" step="any" value="${esc(c.q??'')}" ${id&&notMine(id)?'readonly data-nm="1"':''}><i class="ut">${esc(it.unit)}</i></span>${id&&notMine(id)?`<span class="nmw" hidden>내 담당재고가 아닙니다. 그래도 입력하시겠습니까? <button type="button" class="btn sm pri" data-nmy="1">예</button> <button type="button" class="btn sm" data-nmn="1">아니오</button></span>`:''}</label>`:`<div class="flg"><span class="lb">표시 설정</span><label class="ck"><input type="checkbox" name="need" ${it.need?'checked':''}> 필요시 주문 <sup class="nst">*</sup></label><label class="ck"><input type="checkbox" name="hide" ${it.hide?'checked':''}> <span style="white-space:nowrap">조사 보류</span> <small class="mu" style="white-space:nowrap">(입력 비활성화)</small></label></div>`}
-   <label class="wide">기타 메모<input class="in" name="memo" value="${esc(c.memo||'')}"></label>${ro&&it.omemo?`<label class="wide">주문 메모<input class="in" value="${esc(it.omemo)}" disabled></label>`:''}${ro?'':`<label class="wide">주문 메모 <small class="mu">(주문관리 메모란에 표시)</small><input class="in" name="omemo" value="${esc(it.omemo||'')}" placeholder="예: 박스 단위로만 주문 가능" ${dis}></label>`}${ro?'':`<label class="wide lkf" ${isCHA(it.ven)?'':'hidden'}>링크 <small class="mu">(CHA 구매처 품목 주문 주소)</small><input class="in" name="link" value="${esc(it.link||'')}" placeholder="https://..."></label>`}
+   <label class="wide">기타 메모<input class="in" name="memo" value="${esc(c.memo||'')}"></label>${ro&&it.omemo?`<label class="wide">주문 메모<input class="in" value="${esc(it.omemo)}" disabled></label>`:''}${ro?'':`<label class="wide">주문 메모 <small class="mu">(주문관리 메모란에 표시)</small><input class="in" name="omemo" value="${esc(it.omemo||'')}" placeholder="예: 박스 단위로만 주문 가능" ${dis}></label>`}${ro?'':`<label class="wide lkf" ${isCHA(it.ven)?'':'hidden'}>링크 <small class="mu">(CHA 구매처 품목 주문 주소)</small><span class="lkw"><input class="in" name="link" value="${esc(it.link||'')}" placeholder="https://..."><button type="button" class="lkc" title="링크 복사" aria-label="링크 복사"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></span></label>`}
    <div class="wide rule"><label class="ck"><input type="checkbox" class="rck" name="ron" ${it.rule?.on?'checked':''} ${dis}> <b>상세조건 : 최소 주문수량</b></label>
      현재고가 <input class="in" name="rth" type="number" min="0" value="${esc(it.rule?.th)}" ${dis}> <span class="ut">${esc(it.unit||'개')}</span> 이하이면 주문수량을 <input class="in" name="rqty" type="number" min="0" value="${esc(it.rule?.qty)}" ${dis}> <span class="ut">${esc(it.unit||'개')}</span>(으)로 설정
      <span class="note" style="flex-basis:100%">조건을 켜지 않으면 주문수량 = 유지수량 − 현재고 입니다.</span></div>
@@ -1922,7 +1932,8 @@ function itemForm(id){
   sync();
   F.addEventListener('change',e=>{const t=e.target;if(t.name==='cat')sync();if(t.name==='ven'){const lf=F.querySelector('.lkf');if(lf)lf.hidden=!isCHA(t.value)}
     if(['unit','sub','ven','maker'].includes(t.name)){if(t.value==='__add'){t.value=prev[t.name];const sp=F.querySelector(`.uadd[data-k="${t.dataset.k}"]`);sp.hidden=false;sp.querySelector('input').focus()}else prev[t.name]=t.value;sync()}});
-  F.addEventListener('click',async e=>{const b=e.target.closest('[data-ua]');if(!b)return;const sp=b.closest('.uadd'),k=sp.dataset.k,inp=sp.querySelector('input'),sel=F.querySelector(`select[data-k="${k}"]`);
+  F.addEventListener('click',async e=>{const lc=e.target.closest('.lkc');if(lc){e.preventDefault();const v=lc.previousElementSibling.value.trim();if(!v){toast('복사할 링크가 없습니다');return}try{await navigator.clipboard.writeText(v)}catch(_){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(__){}t.remove()}toast('링크를 복사했습니다');return}
+    const b=e.target.closest('[data-ua]');if(!b)return;const sp=b.closest('.uadd'),k=sp.dataset.k,inp=sp.querySelector('input'),sel=F.querySelector(`select[data-k="${k}"]`);
     if(b.dataset.ua==='add'){const v=inp.value.trim();if(!v){inp.focus();return}
       if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.insertBefore(o,sel.querySelector('[value="__add"]'))}
       sel.value=v;prev[sel.name]=v;if(k==='buy'||k==='sub'){const cur=S.settings?.units||{};const nu={buy:[...(cur.buy||[])],sub:[...(cur.sub||[])]};if(!nu[k].includes(v)&&!(k==='buy'?UB:US).includes(v)){nu[k].push(v);wr(()=>api.set('settings','units',nu))}}}
