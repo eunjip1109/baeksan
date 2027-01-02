@@ -111,7 +111,8 @@
     // 지문·얼굴 로그인(패스키) — 수파베이스 베타 기능
     // 휴대폰·태블릿(손가락 입력)만: 지문·얼굴 로그인, 자판 전환 버튼
     var TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-    var PKOK=TOUCH&&!!(window.PublicKeyCredential&&navigator.credentials);
+    // 지문·얼굴 로그인은 사용하지 않음(안드로이드 확인 창 때문에 오히려 불편) — 다시 켜려면 false를 지우면 됨
+    var PKOK=false&&TOUCH&&!!(window.PublicKeyCredential&&navigator.credentials);
     function pkErr(e){var c=(e&&(e.code||e.name))||'',m=(e&&e.message)||String(e||'');
       if(/NotAllowed|AbortError|ABORTED|cancel/i.test(c+' '+m))return '취소했거나 시간이 지났습니다. 다시 눌러 주세요.';
       if(/passkey_disabled/i.test(c+m))return '수파베이스에서 패스키(Passkeys) 기능이 아직 꺼져 있습니다. 관리자에게 알려 주세요.';
@@ -232,7 +233,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.6.3">
+<meta name="app-version" content="beta 0.6.4">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
