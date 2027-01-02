@@ -232,7 +232,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.5.6">
+<meta name="app-version" content="beta 0.5.7">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -689,6 +689,8 @@ dialog .acts .mver{margin-right:auto;align-self:center;font-size:12.5px;color:va
 @media(max-width:400px){body.mcq #bar>.bar:last-child{gap:4px!important}body.mcq #bar>.bar:last-child .ck{font-size:12px}}
 .pkbox{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:color-mix(in srgb,var(--pn) 70%,transparent)}
 #dlb{word-break:keep-all;overflow-wrap:anywhere}
+.prev .sheet[hidden]{display:none!important}
+dialog.xl .bar .xall{padding-right:10px;border-right:1px solid var(--ln);margin-right:2px}
 .pkbox .note{margin:0}
 .pkbox .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkbox .pkh .btn{white-space:nowrap;flex:none}
 .pkbox .pkl{display:grid;gap:6px;margin-top:2px}
@@ -2073,7 +2075,7 @@ function openExport(kind,ids,mode){
   if(!arr.length){toast('주문목록에 넣을 항목이 없습니다');return}
   const gs=groups(arr,'ven');const nOd=arr.filter(it=>oq(it).od).length;
   dlg(`<h2>주문표 생성</h2>
-  <div class="bar">${gs.map(([v,l],i)=>`<label class="ck"><input type="checkbox" class="xv" data-i="${i}" checked> ${esc(v)} <small>${l.length}건</small></label>`).join('')}</div>
+  <div class="bar">${gs.length>1?`<label class="ck xall"><input type="checkbox" id="xAll" checked> <b>전체</b> <small>${arr.length}건</small></label>`:''}${gs.map(([v,l],i)=>`<label class="ck"><input type="checkbox" class="xv" data-i="${i}" checked> ${esc(v)} <small>${l.length}건</small></label>`).join('')}</div>
   <div class="prev">${gs.map(([v,l],i)=>sheetHTML(kind,v,l,i)).join('')}</div>
   <p class="note" style="margin:0" id="xNote"></p>
   <div id="prSet" hidden></div>
@@ -2081,15 +2083,19 @@ function openExport(kind,ids,mode){
   D.classList.add('xl');
   const xNote=()=>{$('#xNote').textContent=VSEND?'업체에 보낼 주문표입니다. 수령확인·비고 칸 없이 상품명·수량·단위만 나옵니다.':'구매처별로 한 장씩 만들어지고, 물건 받을 때 쓰는 수령확인·비고 칸이 붙습니다. 업체에 보낼 때는 업체전송용을 체크하세요.'};
   VSEND=false;xNote();
-  $('#vSend').onchange=e=>{VSEND=e.target.checked;$('.prev').innerHTML=gs.map(([v,l],i)=>sheetHTML(kind,v,l,i)).join('');paginate($('.prev'));xNote()};
-  paginate($('.prev'));
   const chosen=()=>$$('.xv').filter(c=>c.checked).map(c=>+c.dataset.i);
+  /* 고른 구매처의 주문표만 미리보기에 보이게 */
+  const xVis=()=>{const on=new Set(chosen());$$('.prev .sheet').forEach(sh=>{sh.hidden=!on.has(+sh.dataset.i)});const A=$('#xAll');if(A){const n=on.size;A.checked=n===gs.length;A.indeterminate=n>0&&n<gs.length}};
+  $('#vSend').onchange=e=>{VSEND=e.target.checked;$('.prev').innerHTML=gs.map(([v,l],i)=>sheetHTML(kind,v,l,i)).join('');paginate($('.prev'));xVis();xNote()};
+  paginate($('.prev'));
+  $$('.xv').forEach(c=>c.onchange=xVis);
+  if($('#xAll'))$('#xAll').onchange=e=>{$$('.xv').forEach(c=>c.checked=e.target.checked);xVis()};
   $('#dlb').onclick=async e=>{const cpb=e.target.closest('.shcp');if(cpb){const sh=cpb.closest('.sheet');copyEls([sh],cpb,`${sh.dataset.v} ${sh.querySelector('h4 small')?.textContent||''} 이미지를 복사했습니다`);return}
     const x=e.target.closest('[data-x]')?.dataset.x;if(!x||x==='close')return;const sel=chosen();if(!sel.length){toast('구매처를 하나 이상 고르세요');return}
     const btn=e.target.closest('button');
     if(x==='txt'){const t=sel.map(i=>{const[v,l]=gs[i];return`[${v}]\n`+l.map(it=>{const q=oq(it);return`- ${it.name} ${fmt(q.v)}${it.unit||''}`}).join('\n')}).join('\n\n');toast(await copyTxt(t)?`주문 목록 텍스트를 복사했습니다 (${sel.length}곳)`:'복사하지 못했습니다');return}
     if(x==='print'){prSettings(sel);return}
-    if(x==='prgo'){const o=prOpts();LS.set('inv.pr',JSON.stringify(o));$('.prev').innerHTML=gs.map(([v,l],i)=>sheetHTML(kind,v,l,i)).join('');paginate($('.prev'));btn.disabled=true;const old=btn.textContent;btn.textContent='준비 중…';try{await doPrint(sel,o)}catch(err){console.error(err);toast(err.message||'출력하지 못했습니다')}btn.disabled=false;btn.textContent=old;return}
+    if(x==='prgo'){const o=prOpts();LS.set('inv.pr',JSON.stringify(o));$('.prev').innerHTML=gs.map(([v,l],i)=>sheetHTML(kind,v,l,i)).join('');paginate($('.prev'));xVis();btn.disabled=true;const old=btn.textContent;btn.textContent='준비 중…';try{await doPrint(sel,o)}catch(err){console.error(err);toast(err.message||'출력하지 못했습니다')}btn.disabled=false;btn.textContent=old;return}
     if(x==='prx'){$('#prSet').hidden=true;return}
     if(x==='share'&&!matchMedia('(pointer:coarse)').matches){copyImg(sel,btn);return}
     btn.disabled=true;const old=btn.textContent;btn.textContent='만드는 중…';
