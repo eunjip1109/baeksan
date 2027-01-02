@@ -232,7 +232,7 @@
 <script>/* 아이폰: 입력칸을 누르면 화면이 확대·밀리는 것 막기 (손가락 확대는 그대로 됨) */if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1){document.querySelector("meta[name=viewport]").content="width=device-width,initial-scale=1,maximum-scale=1";document.documentElement.classList.add("ios")}</script>
 <title>백산재고</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#573780"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="beta 0.5.7">
+<meta name="app-version" content="beta 0.5.8">
 <meta name="claude:search" content="백산재고, 병원용 재고관리 웹 프로그램. 관리자가 월별 재고조사를 만들고 담당자가 조사 결과를 저장해 올린다. 아이디와 비밀번호로 로그인하고 관리자와 일반 사용자 권한이 나뉜다. 여러 담당자가 위치별로 현재고, 유효기간, 메모를 입력하면 실시간으로 공유되고 유지수량 기준으로 주문수량이 자동 산출되며, 엑셀처럼 열 머리글에서 필터와 정렬을 한다. 구매처별 주문서 PDF·이미지 저장, 월별 사용량, 단가표 업로드와 연도별 단가 비교가 있다. 남색 상단 탭 바와 흰 작업 화면의 업무용 프로그램.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -413,7 +413,7 @@ input.x1{border-color:var(--pk)}input.x2{border-color:var(--wn)}
 .ct .gh td{background:var(--pn);color:var(--tb);border-top:2px solid var(--tb);font-weight:700}
 .ct .ck2,.ct .co{min-width:64px}
 .ct.pk{--base:#F7939E;--tb:var(--base);--tg:color-mix(in srgb,var(--base) 45%,var(--pn));--tz:light-dark(#FEE4E4,color-mix(in srgb,var(--base) 13%,var(--pn)))}.ct.pk .gh td{color:color-mix(in srgb,var(--base) 75%,var(--ink))}
-.ct.or{--tb:light-dark(#d9661a,#ffa060);--tg:light-dark(#f6d3b8,#5a3418);--tz:light-dark(#FFEACE,#241911)}
+.ct.or{--tb:light-dark(#D98E45,#FFB070);--tg:light-dark(#F5DDBF,#5A3A1C);--tz:light-dark(#FFF3E3,#241B12)}
 .ct.ye{--base:#FFD400;--tb:var(--base);--tg:color-mix(in srgb,var(--base) 45%,var(--pn));--tz:light-dark(#FBF4CF,color-mix(in srgb,var(--base) 11%,var(--pn)))}
 .ct.ye .gh td{color:color-mix(in srgb,var(--base) 55%,var(--ink))}
 .ct.gn{--base:#33937F;--tb:var(--base);--tg:color-mix(in srgb,var(--base) 40%,var(--pn));--tz:light-dark(#E6FBE7,color-mix(in srgb,var(--base) 12%,var(--pn)))}.ct.gn .gh td{color:color-mix(in srgb,var(--base) 85%,var(--ink))}
@@ -689,7 +689,7 @@ dialog .acts .mver{margin-right:auto;align-self:center;font-size:12.5px;color:va
 @media(max-width:400px){body.mcq #bar>.bar:last-child{gap:4px!important}body.mcq #bar>.bar:last-child .ck{font-size:12px}}
 .pkbox{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:color-mix(in srgb,var(--pn) 70%,transparent)}
 #dlb{word-break:keep-all;overflow-wrap:anywhere}
-.prev .sheet[hidden]{display:none!important}
+.prev .sheet[hidden]{display:none!important}.prev .xempty{display:grid;place-items:center;min-height:100%;flex:1;color:var(--mu);font-size:14px;padding:40px 10px;text-align:center;align-self:stretch}
 dialog.xl .bar .xall{padding-right:10px;border-right:1px solid var(--ln);margin-right:2px}
 .pkbox .note{margin:0}
 .pkbox .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkbox .pkh .btn{white-space:nowrap;flex:none}
@@ -2085,9 +2085,11 @@ function openExport(kind,ids,mode){
   VSEND=false;xNote();
   const chosen=()=>$$('.xv').filter(c=>c.checked).map(c=>+c.dataset.i);
   /* 고른 구매처의 주문표만 미리보기에 보이게 */
-  const xVis=()=>{const on=new Set(chosen());$$('.prev .sheet').forEach(sh=>{sh.hidden=!on.has(+sh.dataset.i)});const A=$('#xAll');if(A){const n=on.size;A.checked=n===gs.length;A.indeterminate=n>0&&n<gs.length}};
+  const xVis=()=>{const on=new Set(chosen());$$('.prev .sheet').forEach(sh=>{sh.hidden=!on.has(+sh.dataset.i)});{const P=$('.prev');let e=P.querySelector('.xempty');if(!on.size){if(!e)P.insertAdjacentHTML('beforeend','<div class="xempty">주문표를 볼 구매처를 위에서 고르세요</div>')}else e?.remove()}const A=$('#xAll');if(A){const n=on.size;A.checked=n===gs.length;A.indeterminate=n>0&&n<gs.length}};
   $('#vSend').onchange=e=>{VSEND=e.target.checked;$('.prev').innerHTML=gs.map(([v,l],i)=>sheetHTML(kind,v,l,i)).join('');paginate($('.prev'));xVis();xNote()};
   paginate($('.prev'));
+  /* 구매처를 다 빼도 창 크기가 줄지 않게: 처음 크기를 기억해 둠 */
+  {const P=$('.prev'),r=P.getBoundingClientRect();P.style.minHeight=Math.round(r.height)+'px'}
   $$('.xv').forEach(c=>c.onchange=xVis);
   if($('#xAll'))$('#xAll').onchange=e=>{$$('.xv').forEach(c=>c.checked=e.target.checked);xVis()};
   $('#dlb').onclick=async e=>{const cpb=e.target.closest('.shcp');if(cpb){const sh=cpb.closest('.sheet');copyEls([sh],cpb,`${sh.dataset.v} ${sh.querySelector('h4 small')?.textContent||''} 이미지를 복사했습니다`);return}
